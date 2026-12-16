@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador · software, video y automatización con IA</title>
+<meta name="description" content="Cotizaciones de software, video y automatización con IA, con renta y CCSS calculadas con las reglas de CRTaxes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5F7;--surface:#FFFFFF;--soft:#EEF0F3;--line:#E0E3E8;--text:#14161A;--muted:#575E6B;--accent:#3651D4;--on-accent:#FFFFFF;--accent-soft:#ECEFFD;--accent-text:#2A40B0;--ok:#16693F;--ok-soft:#E4F3EA;--warn:#8A4E00;--warn-soft:#FFF1D6;--bad:#B42318;--bad-soft:#FDECEA;--inv:#1A1D23;--inv-text:#F4F5F7;--g1:#1F3A93;--g2:#3651D4;--g3:#E0762F;--g4:#8EA0F2;--g5:#6B7280;--g6:#CDD2DA;--shadow:0 1px 2px rgba(0,0,0,.16);color-scheme:light}
+[data-theme="dark"]{--bg:#0D0F13;--surface:#16191F;--soft:#1F232B;--line:#2B303A;--text:#ECEEF2;--muted:#A3AAB7;--accent:#8EA1FF;--on-accent:#0D0F13;--accent-soft:#1C2445;--accent-text:#B4C2FF;--ok:#66D6A0;--ok-soft:#10301F;--warn:#F2B862;--warn-soft:#33250C;--bad:#FF8A80;--bad-soft:#3A1715;--inv:#ECEEF2;--inv-text:#14161A;--g1:#5B74F0;--g2:#8EA1FF;--g3:#F2A05E;--g4:#3A4C9C;--g5:#9AA1AD;--g6:#3A3F49;--shadow:0 1px 2px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+a{color:var(--accent-text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.ttl{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.logo svg{fill:none;stroke:var(--on-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{font-family:"Space Grotesk",Inter,sans-serif;font-size:19px;font-weight:600}
+.fields{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 360px}
+.fld{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fld input,.fld textarea,.fld select{font-size:14px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text);background:var(--soft);border:1px solid transparent;border-radius:8px;padding:8px 10px;width:100%}
+.fld input:hover,.fld textarea:hover{border-color:var(--line)}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--accent);outline:none;background:var(--surface)}
+.fld textarea{min-height:84px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* segmented */
+.seg{display:inline-flex;flex-wrap:wrap;padding:3px;gap:2px;background:var(--soft);border-radius:10px}
+.seg button{border:0;min-height:34px;padding:0 11px;border-radius:8px;font-size:13px;font-weight:600;background:transparent;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.seg.sm button{min-height:30px;padding:0 9px;font-size:12px}
+.seg.full{display:flex}
+.seg.full button{flex:1 1 auto}
+.on-surface .seg{background:var(--surface)}
+.on-surface .seg button[aria-pressed="true"]{background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:600;text-decoration:none;color:var(--text);white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.dark{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center}
+.icon-btn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.link{background:none;border:0;padding:0;color:var(--accent-text);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+/* tooltips */
+.tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;flex:none;vertical-align:middle}
+.tip:hover,.tip:focus-visible{color:var(--accent-text);border-color:var(--accent)}
+.bb{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:var(--inv);color:var(--inv-text);font-size:12px;line-height:1.45;font-weight:400;text-align:left;white-space:normal;text-transform:none;letter-spacing:0;display:none;pointer-events:none;z-index:60}
+.bb b{font-weight:600}
+.tip.r .bb{left:auto;right:-8px;transform:none}
+.tip.l .bb{left:-8px;transform:none}
+.tip:hover .bb,.tip:focus .bb{display:block}
+html,body{overflow-x:clip}
+.mchip .ct:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* layout */
+main{max-width:1360px;margin:0 auto;padding:20px 24px 48px;display:flex;flex-direction:column;gap:18px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;padding:5px;background:var(--soft);border-radius:16px}
+.cats button{flex:1 1 220px;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:0;border-radius:12px;text-align:left;background:transparent;color:var(--muted)}
+.cats button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.cats svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cats b{display:block;font-size:15px}
+.cats small{display:block;font-size:12px;color:var(--muted)}
+.cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.steps{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.side{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;position:sticky;top:96px}
+.prog{display:flex;align-items:center;gap:12px;padding:0 4px;font-size:13px;font-weight:600}
+.prog .bar{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog .bar i{display:block;height:6px;border-radius:3px;background:var(--accent)}
+/* step cards */
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.step.open{border-color:var(--accent)}
+.sh{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 18px;border:0;background:transparent;text-align:left}
+.badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;border:1.5px solid var(--line);color:var(--muted)}
+.step.open .badge{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.step.done:not(.open) .badge{background:var(--ok-soft);border-color:var(--ok-soft);color:var(--ok)}
+.sh .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.sh .t b{font-size:15px}
+.sh .t span{font-size:12px;color:var(--muted)}
+.chev{flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;transition:transform .15s}
+.step.open .chev{transform:rotate(180deg)}
+.sb{padding:0 18px 18px;display:flex;flex-direction:column;gap:14px}
+.next{display:flex;justify-content:flex-end;gap:8px}
+.gtitle{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.card{text-align:left;min-height:76px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:2px}
+.card:hover{border-color:var(--accent)}
+.card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.card b{font-size:14px}
+.card[aria-pressed="true"] b{color:var(--accent-text)}
+.card span{font-size:12px;color:var(--muted)}
+.card .ft{margin-top:auto}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-align:left}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.box{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--surface);border:1.5px solid var(--line)}
+[aria-pressed="true"] > .box,.box.on{background:var(--accent);border-color:var(--accent)}
+.box svg{fill:none;stroke:var(--on-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+[aria-pressed="true"] > .box svg,.box.on svg{opacity:1}
+.chip .n{flex:1;min-width:0;font-size:13px;font-weight:500}
+.mchip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0;gap:0}
+.mchip .ct{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;min-height:46px;padding:6px 8px 6px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:12px}
+.mchip > .hrs{padding-right:12px}
+.mchip.on{border-color:var(--accent);background:var(--accent-soft)}
+.hin{display:inline-flex;align-items:center;gap:3px;margin-right:8px;padding:0 8px 0 2px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:text}
+.hin:hover{border-color:var(--accent)}
+.hin:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hin input{width:42px;border:0;background:none;text-align:right;font-size:13px;font-weight:600;color:var(--text);padding:0;outline:none}
+.hin small{font-size:11px;color:var(--muted);white-space:nowrap}
+.hin.edited,.pin.edited input{border-color:var(--accent)}
+.mchip .sub{grid-column:1/-1;padding:0 12px 8px 42px;margin-top:-6px;font-size:11px;color:var(--muted)}
+.fixedh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.pin{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.pin input{width:52px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);text-align:right;padding:0 8px;font-size:13px;font-weight:600;color:var(--text)}
+.pin input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.filegrp{display:inline-flex;gap:6px}
+.filegrp .btn{min-height:40px;position:relative}
+.filegrp .btn.dirty{border-color:var(--accent)}
+.filegrp .dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--g3);box-shadow:0 0 0 2px var(--surface)}
+.hrs{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:12px;font-weight:600}
+.hrs s{font-size:10px;color:var(--muted);font-weight:400}
+.layers{fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linejoin:round;flex:none}
+.note{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:12px;color:var(--muted)}
+.note svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.lbl{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.stepper button{width:40px;height:38px;border:0;background:transparent;font-size:17px}
+.stepper span,.stepper input{min-width:44px;text-align:center;font-weight:600}
+.stepper input{width:64px;border:0;background:transparent;padding:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;padding:4px;display:flex;align-items:center;flex:none;background:var(--line);justify-content:flex-start}
+.switch[aria-pressed="true"]{background:var(--accent);justify-content:flex-end}
+.switch i{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tbox{border-radius:14px;padding:14px;background:var(--soft)}
+.tbox.on{background:var(--accent-soft)}
+/* editable tables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl .r{text-align:right}
+.ed{width:100%;min-width:0;border:1px solid transparent;border-radius:8px;background:transparent;padding:6px 8px;font-size:13px;font-weight:500}
+.ed:hover,.ed:focus{border-color:var(--line);background:var(--soft);outline:none}
+.ed:focus-visible{border-color:var(--accent)}
+.ed.n{text-align:right;width:76px}
+.x{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-size:16px}
+.x:hover{background:var(--bad-soft);color:var(--bad)}
+details.more{border:1px solid var(--line);border-radius:12px}
+details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;font-weight:600}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details.more[open]>summary::after{transform:rotate(-135deg)}
+details.more>.in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-x:auto}
+/* infra rows */
+.irow{display:grid;grid-template-columns:22px minmax(140px,1fr) 20px 168px 110px 182px 120px;align-items:center;gap:6px 10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}
+.irow.off .ed,.irow.off .money,.irow.off .fin{opacity:.6}
+.irow .fin{text-align:right;font-size:12px;font-weight:600;line-height:1.3;color:var(--muted)}
+.irow .fin.yo{color:var(--accent-text)}
+.chk{width:22px;height:22px;border-radius:6px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface)}
+.chk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.chk svg{fill:none;stroke:var(--on-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.chk[aria-pressed="true"] svg{opacity:1}
+.money{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.money input{width:50px;border:0;background:transparent;font-weight:600;text-align:right;padding:0}
+.money input:focus{outline:none}
+.money small{font-size:11px;color:var(--muted)}
+.panel{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.mini{padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
+.mini p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+/* payment plan */
+.planbar{display:flex;height:34px;border-radius:9px;overflow:hidden;gap:2px}
+.planbar span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text);min-width:0;overflow:hidden}
+.planbar span:first-child{color:var(--on-accent)}
+.sum{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.sum.ok{background:var(--ok-soft);color:var(--ok)}
+.sum.bad{background:var(--warn-soft);color:var(--warn)}
+.methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+/* receipt */
+.rc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.big{font-family:"Space Grotesk",Inter,sans-serif;font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:600}
+.mk{margin-top:14px;padding:12px;border-radius:12px}
+.mk .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+.mk .track{position:relative;height:8px;border-radius:4px;background:var(--line);margin-top:10px}
+.mk .range{position:absolute;top:0;height:8px;border-radius:4px;background:var(--ok);opacity:.55}
+.mk .pin{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--text)}
+.lines{display:flex;flex-direction:column;margin-top:12px}
+.ln{display:flex;justify-content:space-between;gap:10px;min-height:34px;align-items:center;border-top:1px solid var(--line);font-size:13px}
+.ln.tot{font-weight:700;font-size:14px}
+.ln.m{color:var(--muted)}
+.ln.g{font-weight:700;color:var(--ok)}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legend i,.dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.acc{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.acc>button{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 20px;border:0;background:transparent;text-align:left}
+.acc>button b{flex:1;font-size:15px}
+.acc .in{padding:0 20px 16px}
+.crt{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:600}
+.crt.ok{background:var(--ok-soft);color:var(--ok)}
+.crt.warn{background:var(--warn-soft);color:var(--warn)}
+.crt.load{background:var(--soft);color:var(--muted)}
+.crt i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.private{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--ok-soft);color:var(--ok);font-size:13px}
+.private svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.io .btn{padding:0 6px;font-size:13px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.status{margin:0;min-height:18px;font-size:12px;color:var(--muted);text-align:center}
+/* mobile bar */
+.mbar{display:none}
+@media (max-width:980px){
+  .side{position:static}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .mbar b{font-family:"Space Grotesk",Inter,sans-serif;font-size:22px}
+  .mbar .filegrp .btn{min-height:42px;padding:0 10px}
+  .mbar > .btn.pri{min-height:42px}
+  body{padding-bottom:76px}
+  .top{position:static}
+}
+@media (max-width:1180px){.irow{display:flex;flex-wrap:wrap}.irow .ifn{flex:1 1 140px}.irow .fin{flex:1 1 100%;text-align:left}}
+@media (max-width:640px){.tbl th,.tbl td{padding:6px 4px}.bb{max-width:min(260px,calc(100vw - 32px))}.mbar .filegrp .t{display:none}.top .filegrp{display:none}main{padding:14px 12px 40px}.top{padding:12px}.big{font-size:38px}.io{grid-template-columns:1fr}.sh{padding:10px 12px}.sb{padding:0 12px 14px}}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:80;background:rgba(10,12,16,.6);display:flex;flex-direction:column;padding:16px;gap:10px}
+.ov[hidden]{display:none}
+.ovbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border-radius:14px;padding:10px 12px}
+.ov iframe{flex:1;width:100%;border:0;border-radius:12px;background:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--inv);color:var(--inv-text);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;transition:all .2s;z-index:90;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+/* footer */
+.foot{position:relative;overflow:hidden;background:#171A21;color:#fff;padding:40px 24px 22px;margin-top:8px}
+.foot .glow1{position:absolute;top:-70px;right:-40px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(110,134,255,.24) 0%,transparent 68%)}
+.foot .glow2{position:absolute;bottom:-60px;left:22%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(242,160,94,.16) 0%,transparent 68%)}
+.foot .in{position:relative;max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.foot .top2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:24px 40px;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.1)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:#9DB0FF;margin-bottom:10px}
+.foot h2{margin:0 0 6px;font-size:24px;font-weight:700;line-height:1.3}
+.heart{display:inline-block;color:#E84545;animation:beat 1.5s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}10%,30%{transform:scale(1.15)}20%,40%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.heart{animation:none}}
+.foot p{margin:0;max-width:520px;font-size:11px;line-height:1.7;color:rgba(255,255,255,.55)}
+.author{display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.avatar{width:56px;height:56px;border-radius:50%;border:2px solid rgba(157,176,255,.5);background:linear-gradient(135deg,#3651D4,#8EA1FF);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.fs{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-decoration:none}
+.fs:hover{color:#fff;background:rgba(255,255,255,.14)}
+.fs svg,.fl svg{fill:currentColor}
+.fl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:9px;color:rgba(255,255,255,.75);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:600;text-decoration:none}
+.fl:hover{color:#fff;background:rgba(255,255,255,.12)}
+.foot .bot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.foot .lic{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.4)}
+@media print{.top,.cats,.steps,.side,.mbar,.foot{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Vista previa de la cotización">
+  <div class="ovbar">
+    <div class="seg" role="group" aria-label="Tipo de cotización">
+      <button type="button" data-ov="resumen" aria-pressed="true">Resumen</button>
+      <button type="button" data-ov="detallada" aria-pressed="false">Detallada</button>
+    </div>
+    <span class="muted" style="font-size:12px;flex:1">Para el PDF elegí «Guardar como PDF» en la ventana de impresión.</span>
+    <button type="button" class="btn sm" data-ov="copiar">Copiar texto</button>
+    <button type="button" class="btn sm pri" data-ov="imprimir">Descargar PDF</button>
+    <button type="button" class="btn sm" data-ov="cerrar">Cerrar</button>
+  </div>
+  <iframe id="pv" title="Vista previa de la cotización"></iframe>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="engine">
+/* ================================================================
+   MOTOR DE CÁLCULO — sin DOM. Todo lo que da números está aquí.
+   Las reglas de renta y CCSS se leen del software CRTaxes:
+   https://crtaxes.vercel.app/fiscal.config.json
+   Si no hay conexión se usa esta copia (CRTaxes 2026.2).
+   ================================================================ */
+const CRTAXES_URL = 'https://crtaxes.vercel.app/';
+const RULES_URL = 'https://crtaxes.vercel.app/fiscal.config.json';
+const RULES_FALLBACK = {
+  _version: '2026.2',
+  ccss: { baseMinimaContribucion: 346789, baseMinimaIVM: 324590, categorias: [
+    { cat: 1, max: 346789, ivm26: .0416, sem: .0289 }, { cat: 2, max: 746185, ivm26: .0565, sem: .0433 },
+    { cat: 3, max: 1492369, ivm26: .0753, sem: .0624 }, { cat: 4, max: 2238554, ivm26: .0798, sem: .0802 },
+    { cat: 5, max: null, ivm26: .0842, sem: .1069 }] },
+  isr: {
+    tramosPersonaFisica: [{ desde: 0, hasta: 6244000, tasa: 0 }, { desde: 6244000, hasta: 8329000, tasa: .10 }, { desde: 8329000, hasta: 10414000, tasa: .15 }, { desde: 10414000, hasta: 20872000, tasa: .20 }, { desde: 20872000, hasta: null, tasa: .25 }],
+    tramosPersonaJuridica: [{ desde: 0, hasta: 5621000, tasa: .05 }, { desde: 5621000, hasta: 8433000, tasa: .10 }, { desde: 8433000, hasta: 11243000, tasa: .15 }, { desde: 11243000, hasta: null, tasa: .20 }],
+    umbralRentaBrutaPyme: 119174000, tarifaGeneralPersonaJuridica: .30 },
+  deducciones: { pctFicto: .25, ccssDeducibleConFicto: true },
+  tipoCambio: { ventaDefault: 460 }
+};
+/* Convierte el JSON de CRTaxes al formato interno y valida que traiga lo necesario. */
+function normRules(j) {
+  const br = a => a.map(t => [Number(t.desde), t.hasta === null || t.hasta === undefined ? Infinity : Number(t.hasta), Number(t.tasa)]);
+  const ok = j && j.isr && Array.isArray(j.isr.tramosPersonaFisica) && j.isr.tramosPersonaFisica.length >= 2 && j.ccss && Array.isArray(j.ccss.categorias) && j.ccss.categorias.length >= 1;
+  if (!ok) throw new Error('Formato de reglas no válido');
+  const R = {
+    version: String(j._version || '¿?'),
+    pf: br(j.isr.tramosPersonaFisica),
+    pj: Array.isArray(j.isr.tramosPersonaJuridica) ? br(j.isr.tramosPersonaJuridica) : br(RULES_FALLBACK.isr.tramosPersonaJuridica),
+    pjUmbral: Number(j.isr.umbralRentaBrutaPyme || RULES_FALLBACK.isr.umbralRentaBrutaPyme),
+    pjGeneral: Number(j.isr.tarifaGeneralPersonaJuridica || .30),
+    bmcSem: Number(j.ccss.baseMinimaContribucion),
+    bmcIvm: Number(j.ccss.baseMinimaIVM || j.ccss.baseMinimaContribucion),
+    cats: j.ccss.categorias.map(c => [c.max === null || c.max === undefined ? Infinity : Number(c.max), Number(c.sem), Number(c.ivm26)]),
+    ficto: Number((j.deducciones && j.deducciones.pctFicto) ?? .25),
+    ccssConFicto: !(j.deducciones && j.deducciones.ccssDeducibleConFicto === false),
+    tc: Number((j.tipoCambio && j.tipoCambio.ventaDefault) || 460)
+  };
+  const nums = [R.bmcSem, R.bmcIvm, R.ficto, ...R.pf.flat(), ...R.cats.flat()].filter(v => v !== Infinity);
+  if (nums.some(v => !Number.isFinite(v) || v < 0)) throw new Error('Reglas con valores no válidos');
+  return R;
+}
+
+/* ---------------- utilidades ---------------- */
+const usd = n => (n < 0 ? '−$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+const usdS = n => (n > 0 && n < 1 ? '< $1' : usd(n));
+const crc = n => '₡' + Math.round(n).toLocaleString('es-CR');
+const crcM = n => '₡' + String(Math.round(n / 1e5) / 10).replace('.', ',') + ' M';
+const fh = h => String(Math.round(h * 10) / 10).replace('.', ',') + ' h';
+const num = (v, d = 0) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : d; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const kusd = n => n >= 1000 ? '$' + String(Math.round(n / 100) / 10).replace('.0', '') + 'k' : '$' + n;
+function plazo(weeks) {
+  if (!Number.isFinite(weeks) || weeks <= 0) return '—';
+  if (weeks < 1) { const d = Math.max(1, Math.round(weeks * 5)); return '≈ ' + d + (d === 1 ? ' día' : ' días'); }
+  const w = Math.round(weeks);
+  return w <= 12 ? '≈ ' + w + (w === 1 ? ' semana' : ' semanas') : '≈ ' + String(Math.round(weeks / 4.33 * 2) / 2).replace('.', ',') + ' meses';
+}
+const progressive = (x, br) => br.reduce((a, [lo, hi, r]) => a + (x > lo ? (Math.min(x, hi) - lo) * r : 0), 0);
+/* Reparte un total en partes enteras que suman exacto (método del mayor residuo). */
+function splitExact(total, weights) {
+  const T = Math.round(total), W = weights.reduce((a, b) => a + b, 0);
+  if (!W) return weights.map(() => 0);
+  const raw = weights.map(w => T * w / W), base = raw.map(Math.floor);
+  let left = T - base.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { base[i]++; left--; } });
+  return base;
+}
+
+/* ---------------- catálogos ---------------- */
+const GARANTIA_SEMANAS = 4;
+const MODS = {
+  login: { n: 'Login, usuarios y 2FA', h: 8, t: 1, g: 'base', ct: 'Acceso de usuarios', cd: 'Registro, inicio de sesión con doble factor y recuperación de contraseña.' },
+  roles: { n: 'Roles y permisos', h: 8, t: 1, g: 'base', ct: 'Roles y permisos', cd: 'Perfiles de usuario con permisos según el rol de cada persona.' },
+  multi: { n: 'Multi-empresa', h: 17, t: 1, g: 'base', ct: 'Varias empresas o sedes', cd: 'Cada empresa o sede con su información separada y su propia configuración.' },
+  planes: { n: 'Planes y cobros recurrentes', h: 16, t: 1, g: 'base', ct: 'Planes y cobros recurrentes', cd: 'Planes de suscripción con cobro recurrente, renovaciones y cancelaciones.' },
+  pagos: { n: 'Pagos en línea', h: 10, t: 1, g: 'base', ct: 'Pagos en línea', cd: 'Cobros en línea con tarjeta y comprobante automático.' },
+  archivos: { n: 'Archivos e imágenes', h: 4, t: 1, g: 'base', ct: 'Documentos e imágenes', cd: 'Carga y consulta de documentos e imágenes con permisos.' },
+  correos: { n: 'Correos y avisos', h: 4, t: 1, g: 'base', ct: 'Correos y avisos', cd: 'Correos automáticos de confirmación, recordatorio y aviso.' },
+  auditoria: { n: 'Auditoría y privacidad', h: 6, t: 1, g: 'base', ct: 'Auditoría y privacidad', cd: 'Registro de quién cambió qué y cuándo; exportar o borrar los datos de una persona.' },
+  idiomas: { n: 'Varios idiomas', h: 3, t: 1, g: 'base', ct: 'Varios idiomas', cd: 'Interfaz disponible en varios idiomas.' },
+  marca: { n: 'Marca blanca', h: 10, t: 1, g: 'base', ct: 'Marca propia por cliente', cd: 'Cada cliente usa la plataforma con su propia marca, colores y dominio.' },
+  crud: { n: 'Módulos propios', h: 4, t: 1, g: 'neg', ct: 'Módulos de gestión', cd: 'Módulos para registrar, consultar, editar y eliminar información, con búsqueda y filtros.', qty: true },
+  reportes: { n: 'Reportes y tableros', h: 8, t: 1, g: 'neg', ct: 'Reportes y tableros', cd: 'Indicadores clave y reportes exportables a PDF y Excel.' },
+  admin: { n: 'Panel administrativo', h: 10, t: 0, g: 'neg', ct: 'Panel administrativo', cd: 'Panel para gestionar usuarios, datos y configuración.' },
+  agenda: { n: 'Agenda y reservas', h: 14, t: 0, g: 'neg', ct: 'Agenda y reservas', cd: 'Agenda en línea con disponibilidad, reservas y cancelaciones.' },
+  chat: { n: 'Chat en tiempo real', h: 14, t: 0, g: 'neg', ct: 'Chat en tiempo real', cd: 'Mensajería en tiempo real dentro de la plataforma.' },
+  api: { n: 'Integración con otro sistema', h: 8, t: 0, g: 'neg', ct: 'Integración con otro sistema', cd: 'Integración con su sistema externo para intercambiar información automáticamente.' },
+  fe: { n: 'Facturación electrónica', h: 20, t: 0, g: 'neg', ct: 'Facturación electrónica', cd: 'Emisión de comprobantes electrónicos conforme a los requisitos de Hacienda.' },
+  movil: { n: 'App móvil iOS y Android', h: 36, t: 0, g: 'neg', ct: 'App para iPhone y Android', cd: 'Aplicación para iPhone y Android conectada a la plataforma.' },
+  paginas: { n: 'Páginas del sitio', h: 1.5, t: 0, g: 'web', ct: 'Páginas del sitio', cd: 'Páginas con la información de su negocio, adaptables a celular y computadora.', qty: true },
+  form: { n: 'Formulario de contacto', h: .5, t: 0, g: 'web', ct: 'Formulario de contacto', cd: 'Formulario que le envía cada mensaje directamente a su correo.' },
+  seo: { n: 'SEO y analítica', h: 1, t: 0, g: 'web', ct: 'SEO y analítica', cd: 'Optimización básica para buscadores y medición de visitas.' },
+  blog: { n: 'Blog o gestor de contenido', h: 4, t: 0, g: 'web', ct: 'Gestor de contenido', cd: 'Administrador de contenido para publicar y editar sin depender de nadie.' }
+};
+const TPLS = [
+  { id: 'landing', n: 'Landing', s: 'Una página', mk: [200, 400], col: .10, mant: 0, ph: [2, .5, 1.5], mods: ['paginas', 'form', 'seo'], pag: 1, web: true },
+  { id: 'sitio', n: 'Sitio web', s: '4 a 6 páginas', mk: [400, 1200], col: .10, mant: 0, ph: [4, 1, 3], mods: ['paginas', 'form', 'seo'], pag: 5, web: true },
+  { id: 'app', n: 'App web', s: 'Login, módulos y panel', mk: [2000, 6000], col: .15, mant: 3, ph: [15, 10, 15], mods: ['login', 'roles', 'crud', 'admin', 'correos', 'reportes'], crud: 3 },
+  { id: 'medida', n: 'A la medida', s: 'Agenda, pagos, reportes', mk: [5000, 15000], col: .20, mant: 8, ph: [24, 17, 21], mods: ['login', 'roles', 'crud', 'agenda', 'pagos', 'correos', 'admin', 'reportes'], crud: 2 },
+  { id: 'saas', n: 'SaaS', s: 'Varias empresas', mk: [12000, 40000], col: .20, mant: 20, ph: [37, 40, 34], mods: ['login', 'roles', 'multi', 'planes', 'crud', 'reportes', 'admin', 'correos', 'auditoria'], crud: 4 },
+  { id: 'saasia', n: 'SaaS con IA', s: 'Agentes y créditos', mk: [12000, 40000], col: .20, mant: 20, ph: [37, 40, 34], mods: ['login', 'roles', 'multi', 'planes', 'crud', 'reportes', 'admin', 'correos', 'auditoria'], crud: 4, ai: { chat: true, rag: true, agente: true, guard: true, creditos: true } },
+  { id: 'agente', n: 'Agente de IA', s: 'Asistente con herramientas', mk: null, col: .20, mant: 8, ph: [10, 10, 10], mods: ['login', 'admin'], ai: { chat: true, agente: true, mcp: true, guard: true } },
+  { id: 'movil', n: 'App móvil', s: 'iOS, Android y panel', mk: [8000, 30000], col: .20, mant: 8, ph: [10, 14, 20], mods: ['login', 'crud', 'pagos', 'archivos', 'correos', 'admin', 'movil'], crud: 3, stores: true }
+];
+const AIS = [
+  { id: 'chat', n: 'Chat con memoria', h: 10, tip: 'La IA conversa y recuerda el contexto de cada usuario.', ct: 'Asistente con memoria', cd: 'Responde a sus usuarios y recuerda la conversación.' },
+  { id: 'rag', n: 'Respuestas con documentos', h: 16, tip: 'Responde con citas usando los archivos del cliente (RAG).', ct: 'Respuestas con sus documentos', cd: 'Contesta citando sus documentos, políticas y precios.' },
+  { id: 'agente', n: 'Agente con herramientas', h: 24, tip: 'Hace tareas de varios pasos y pide permiso antes de acciones sensibles.', ct: 'Agente que ejecuta tareas', cd: 'Realiza tareas de varios pasos y pide confirmación antes de acciones importantes.' },
+  { id: 'mcp', n: 'Conexión con otras apps', h: 12, tip: 'MCP: otros asistentes usan la app, o los agentes usan otras apps.', ct: 'Conexión con otras aplicaciones', cd: 'Permite que la IA use otras herramientas o que otros asistentes usen la plataforma.' },
+  { id: 'reportes', n: 'Preguntas a los datos', h: 14, tip: 'Reportes y tableros pedidos en palabras.', ct: 'Consultas en lenguaje natural', cd: 'Reportes y tableros pedidos con palabras.' },
+  { id: 'guard', n: 'Barreras de seguridad', h: 8, tip: 'Frena abusos y fugas de datos (OWASP para IA).', ct: 'Barreras de seguridad', cd: 'Evita respuestas indebidas y protege los datos.' },
+  { id: 'creditos', n: 'Créditos por uso', h: 12, tip: 'Cada uso de IA gasta saldo prepago del cliente.', ct: 'Control de uso de IA', cd: 'Controla cuánto se usa la IA por cliente o por plan.' },
+  { id: 'prompts', n: 'Prompts con versiones', h: 8, tip: 'Probar y comparar instrucciones antes de cambiarlas.', ct: 'Instrucciones con versiones', cd: 'Prueba y compara cambios en las instrucciones antes de publicarlos.' }
+];
+const VT = [
+  { id: 'tutorial', n: 'Tutorial', s: 'Pantalla y voz', dur: '10 min', ronda: 2, count: 3, fmt: '16:9', tasks: [['Guion', 5], ['Grabación de pantalla', 5], ['Edición y zoom', 10], ['Voz IA y subtítulos', 2.5]], once: [['Intro, cierre y miniatura', 1.5]] },
+  { id: 'redes', n: 'Redes sociales', s: 'Reels, TikTok, Shorts', dur: '45 s', ronda: 1, count: 8, fmt: '9:16', tasks: [['Idea y guion', .5], ['Imágenes y clips con IA', 1.5], ['Voz IA y música', .5], ['Edición y subtítulos', 1], ['Portada', .25]], once: [['Personajes y fondos consistentes', 3]] },
+  { id: 'gen', n: 'Generativo', s: 'Cortos, comerciales, videoclips', dur: '60 s', ronda: 3, count: 1, fmt: '16:9', tasks: [['Guion y storyboard', 3], ['Tomas generadas con IA', 6], ['Voz, música y efectos', 1.5], ['Edición, color y sonido', 4], ['Escalado y exportes', 3]], once: [['Personajes y fondos consistentes', 4], ['Estilo visual del proyecto', 3]] },
+  { id: 'anim3d', n: 'Animación 3D', s: 'IA y Blender', dur: '30 s', ronda: 3, count: 1, fmt: '16:9', tasks: [['Guion y storyboard', 3], ['Animación de personajes', 12], ['Cámaras, luces y render', 5], ['Voz, música y sonido', 1.5], ['Edición y color', 2]], once: [['Personajes 3D (concepto con IA y modelado)', 10], ['Rig para animar', 4], ['Escenarios 3D', 6]] }
+];
+const ATP = [['atencion', 'Atención con IA', 'WhatsApp o correo'], ['leads', 'Leads al CRM', 'Formularios a tu CRM'], ['docs', 'Documentos', 'Facturas y PDF'], ['reportes', 'Reportes', 'Resúmenes automáticos'], ['redes', 'Publicar en redes', 'Calendario de posts'], ['blanco', 'En blanco', 'Desde cero']];
+const MODEL = { basico: ['Básico', .10, .50], std: ['Estándar', 2, 10], avz: ['Avanzado', 4, 20], otro: ['Otro', null, null], local: ['Local', 0, 0] };
+const HITOS = { soft: [['Firma de la propuesta', 30], ['Diseño aprobado', 20], ['Versión de prueba', 30], ['Entrega', 20]], video: [['Firma', 40], ['Guion y estilo aprobados', 20], ['Entrega final', 40]], auto: [['Firma', 40], ['Flujo en pruebas', 30], ['En producción', 30]] };
+const PCT_DEFAULT = [['Al firmar', 40], ['A mitad del proyecto', 30], ['Al entregar', 30]];
+const METHODS = { sinpe: ['SINPE Móvil', 'Inmediato'], trans: ['Transferencia', 'IBAN'], tarjeta: ['Tarjeta', 'Link de pago'], paypal: ['PayPal', 'Exterior'], efectivo: ['Efectivo', 'Contra recibo'] };
+const PHASE_DOC = {
+  analisis: [['Levantamiento', 'Reuniones para definir objetivos, usuarios y lo que queda fuera.', 'Documento de alcance'], ['Procesos del negocio', 'Mapeo de reglas y casos especiales del negocio.', 'Diagrama de procesos'], ['Diseño de pantallas', 'Cada pantalla diseñada y un prototipo navegable.', 'Prototipo para aprobar'], ['Arquitectura de datos', 'Estructura segura de la información, lista para crecer.', 'Modelo de datos']],
+  analisisWeb: [['Levantamiento', 'Reunión para definir objetivos, público y contenido.', 'Lista de contenido'], ['Diseño visual', 'Diseño adaptado a su marca, colores y estilo.', 'Diseño para aprobar']],
+  pruebas: ['Pruebas automáticas de cada función', 'Revisión de seguridad antes de publicar', 'Pruebas en celular y navegadores', 'Período de pruebas con su equipo'],
+  pruebasWeb: ['Revisión en celular y navegadores', 'Prueba del formulario y de la analítica'],
+  entrega: ['Puesta en línea y publicación automática', 'Manual y capacitación para su equipo', 'Reuniones de avance', GARANTIA_SEMANAS + ' semanas de garantía'],
+  entregaWeb: ['Configuración del dominio y publicación', 'Ronda de ajustes con usted', GARANTIA_SEMANAS + ' semanas de garantía']
+};
+const NEEDS = {
+  soft: ['Una persona que apruebe cada etapa', 'Textos, logo y precios de los servicios', 'Accesos a correo, dominio y pasarela de pago'],
+  video: ['Idea o guion base de cada video', 'Logo, colores y material de marca', 'Aprobación del guion antes de producir'],
+  auto: ['Accesos a las aplicaciones que se conectan', 'Ejemplos reales de los datos', 'Una persona que apruebe cada flujo']
+};
+
+/* ---------------- estado inicial ---------------- */
+function defaults() {
+  return {
+    v: 4, proyecto: '', cliente: '', contacto: '', mensaje: '',
+    cat: 'soft', modo: 'freelance', open: 1, done: {},
+    rate: { freelance: 30, empresa: 75 }, ritmo: { freelance: 12, empresa: 35 }, personas: 1, col: null,
+    tpl: 'saasia', mods: null, crudN: null, pagN: null, hOv: {}, phOv: {}, extra: [],
+    tenshi: true, tPct: 50, cobrar: 'no', ai: { chat: true, rag: true, agente: true, guard: true, creditos: true },
+    infra: {}, opt: { web: 'gratis', db: 'srv', mail: 'free', mon: 'free' }, names: {}, costs: {}, cobro: {}, margin: 25,
+    mant: null, mantFijo: 0, model: 'std', uso: 3000, amodel: 'basico', auso: 2000,
+    vtype: 'redes', vcount: 8, rondas: 2, fmt: '9:16', hfMode: 'mes', vExtra: [],
+    atpl: 'atencion', plat: 'srv', flujos: 2, integ: 3, pasos: 2, humano: true, aExtra: [],
+    pay: 'hitos', ant: 50, cAnt: 20, cN: 4, plans: { pct: null, hitos: {} }, methods: { sinpe: true, trans: true, tarjeta: true, paypal: false, efectivo: false }, payDays: 8,
+    iva: true, exportacion: false, verHoras: false,
+    fis: { sit: 'solo', otros: 12000000, salario: 800000, ded: 'ficto', gastos: 25 }, pj: { margen: 35, otras: 0 }, tc: 460,
+    impOpen: true, helper: { ingreso: 2000, horas: 100, gastos: 150, carga: 25 }
+  };
+}
+/* Mezcla un estado guardado con los valores por defecto, ignorando tipos que no calzan. */
+function hydrate(raw) {
+  const b = defaults();
+  if (!raw || typeof raw !== 'object') return b;
+  const out = {};
+  for (const k of Object.keys(b)) {
+    const v = raw[k], d = b[k];
+    if (v === undefined) out[k] = d;
+    else if (d === null) out[k] = v;
+    else if (Array.isArray(d)) out[k] = Array.isArray(v) ? v : d;
+    else if (typeof d === 'object') out[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? Object.assign({}, d, v) : d;
+    else out[k] = typeof v === typeof d ? v : d;
+  }
+  if (out.mods !== null && !(Array.isArray(out.mods) && out.mods.every(x => typeof x === 'string'))) out.mods = null;
+  ['crudN', 'pagN', 'col', 'mant'].forEach(k => { if (out[k] !== null && !Number.isFinite(Number(out[k]))) out[k] = null; });
+  ['extra', 'vExtra', 'aExtra'].forEach(k => { out[k] = out[k].filter(x => x && typeof x === 'object'); });
+  if (!TPLS.some(t => t.id === out.tpl)) out.tpl = b.tpl;
+  if (!VT.some(t => t.id === out.vtype)) out.vtype = b.vtype;
+  if (!['soft', 'video', 'auto'].includes(out.cat)) out.cat = 'soft';
+  if (!['freelance', 'empresa', 'comparar'].includes(out.modo)) out.modo = 'freelance';
+  return out;
+}
+
+/* ================= cálculo principal ================= */
+function compute(S, RL) {
+  const R = { cat: S.cat };
+  const rateOf = m => Math.max(0, num(S.rate[m]));
+  const mainMode = S.modo === 'empresa' ? 'empresa' : 'freelance';
+  const rate = rateOf(mainMode);
+  const pace = S.modo === 'empresa' ? Math.max(1, num(S.ritmo.empresa)) * Math.max(1, num(S.personas, 1)) : Math.max(1, num(S.ritmo.freelance));
+  const m = Math.max(0, num(S.margin)) / 100;
+  let groups = [], col = 0, mantDefault = 0, market = null, ahorroH = 0, tOn = false, extraShare = [], rows = [], aiUse = null, toolsMonthly = 0;
+  const T = TPLS.find(t => t.id === S.tpl) || TPLS[5];
+
+  /* filas de infraestructura (nombre, precio y cobro editables) */
+  const row = (id, defName, tip, defOn, defCost, unit, o = {}) => {
+    const on = S.infra[id] === undefined ? defOn : !!S.infra[id];
+    const needsPrice = defCost === null && S.costs[id] === undefined;
+    const cost = Math.max(0, S.costs[id] === undefined ? (defCost || 0) : num(S.costs[id]));
+    const cobroable = o.cobro !== false;
+    const cobro = cobroable ? (S.cobro[id] === 'yo' ? 'yo' : 'cliente') : 'propio';
+    const monthly = !on ? 0 : unit === 'mes' ? cost : unit === 'ano' ? cost / 12 : 0;
+    const once = on && unit === 'unico' ? cost : 0;
+    return { id, n: S.names[id] === undefined ? defName : String(S.names[id]), defName, tip, on, cost, unit, monthly, once, cobro, cobroable, needsPrice, opts: o.opts || null, group: o.group };
+  };
+
+  if (S.cat === 'soft') {
+    tOn = !!S.tenshi && !T.web;
+    const pct = clamp(num(S.tPct, 50), 10, 100) / 100;
+    const selMods = (S.mods || T.mods).filter(id => MODS[id] && (T.web ? MODS[id].g === 'web' : MODS[id].g !== 'web'));
+    const crudN = S.crudN === null ? (T.crud || 3) : Math.max(1, num(S.crudN, 1));
+    const pagN = S.pagN === null ? (T.pag || 1) : Math.max(1, num(S.pagN, 1));
+    const qty = id => id === 'crud' ? crudN : id === 'paginas' ? pagN : 1;
+    const unitH = id => Math.max(0, S.hOv[id] === undefined ? MODS[id].h : num(S.hOv[id]));
+    const items = selMods.map(id => { const md = MODS[id], sc = unitH(id) * qty(id), isT = tOn && !!md.t; return { id, n: md.n, ct: md.ct + (md.qty && qty(id) > 1 ? ' (' + qty(id) + ')' : ''), cd: md.cd, sc, h: isT ? sc * pct : sc, tenshi: isT, unit: unitH(id), q: qty(id) }; });
+    (S.extra || []).forEach((x, i) => { const sc = Math.max(0, num(x.h)), isT = tOn && !!x.t; items.push({ id: 'x' + i, n: String(x.name || 'Módulo'), ct: String(x.name || 'Módulo'), cd: String(x.desc || ''), sc, h: isT ? sc * pct : sc, tenshi: isT, extra: i }); });
+    if (tOn) items.push({ id: 'setup', n: 'Preparar la base del proyecto', ct: 'Entorno y arquitectura base', cd: 'Servidores, entornos de prueba y producción, y seguridad inicial.', sc: 0, h: Math.max(0, S.phOv.setup === undefined ? 3 : num(S.phOv.setup)), tenshi: false });
+    const aiSel = T.web ? [] : AIS.filter(a => S.ai[a.id]);
+    const aiUnit = a => Math.max(0, S.hOv['ai_' + a.id] === undefined ? a.h : num(S.hOv['ai_' + a.id]));
+    const aiItems = aiSel.map(a => { const sc = aiUnit(a); return { id: a.id, n: a.n, ct: a.ct, cd: a.cd, sc, h: tOn ? sc * pct : sc, tenshi: tOn }; });
+    const ph = [0, 1, 2].map(i => Math.max(0, S.phOv[['an', 'cal', 'ent'][i]] === undefined ? T.ph[i] : num(S.phOv[['an', 'cal', 'ent'][i]])));
+    col = S.col === null ? T.col : clamp(num(S.col), 0, 1);
+    const devH = items.reduce((a, x) => a + x.h, 0), aiH = aiItems.reduce((a, x) => a + x.h, 0);
+    const devSc = items.reduce((a, x) => a + x.sc, 0), aiSc = aiItems.reduce((a, x) => a + x.sc, 0);
+    groups = [
+      { key: 'analisis', n: 'Análisis y diseño', c: 'var(--g1)', h: ph[0], items: [], doc: T.web ? PHASE_DOC.analisisWeb : PHASE_DOC.analisis },
+      { key: 'desarrollo', n: 'Desarrollo', c: 'var(--g2)', h: devH, items },
+    ];
+    if (aiItems.length) groups.push({ key: 'ia', n: 'Inteligencia artificial', c: 'var(--g3)', h: aiH, items: aiItems });
+    groups.push({ key: 'pruebas', n: 'Pruebas y seguridad', c: 'var(--g4)', h: ph[1], items: [], list: T.web ? PHASE_DOC.pruebasWeb : PHASE_DOC.pruebas.concat(['saas', 'saasia'].includes(T.id) ? ['Pruebas de carga con muchos usuarios'] : []) });
+    groups.push({ key: 'entrega', n: 'Entrega', c: 'var(--g5)', h: ph[2], items: [], list: T.web ? PHASE_DOC.entregaWeb : PHASE_DOC.entrega });
+    const scratch = ph[0] + devSc + aiSc + ph[1] + ph[2];
+    const real = ph[0] + devH + aiH + ph[1] + ph[2];
+    ahorroH = tOn ? (scratch - real) * (1 + col) : 0;
+    extraShare = items.concat(aiItems).map(x => ({ x, saved: Math.max(0, x.sc - x.h) * (1 + col) }));
+    const api = aiSel.length ? apiCost(S.model, S.uso, 2000, 500) : 0;
+    if (aiSel.length) aiUse = { mk: 'model', uk: 'uso', list: [[1000, '1.000'], [3000, '3.000'], [10000, '10.000'], [30000, '30.000']], lab: 'Consultas al mes', tin: 2000, tout: 500, id: 'ia', est: api, model: S.model };
+    rows = [
+      row('dom', 'Dominio', 'Registro anual. Un .com ronda $10–11 al año.', true, 11, 'ano', { group: 'Dominio y web' }),
+      row('dns', 'DNS, HTTPS y CDN', 'Los planes gratuitos suelen alcanzar para empezar.', true, 0, 'mes', { group: 'Dominio y web' }),
+      row('web', 'Hosting del frontend', 'Gratis: hosting estático o un CI/CD gratuito. De pago: plan con uso comercial, ≈ $20 al mes.', true, S.opt.web === 'pago' ? 20 : 0, 'mes', { group: 'Dominio y web', opts: ['web', [['gratis', 'Gratis'], ['pago', 'De pago']]] })
+    ];
+    if (!T.web) {
+      rows.push(
+        row('vps', 'Servidor (VPS)', 'Servidor virtual de 2 vCPU y 4 GB. Ronda $7 al mes.', true, 7, 'mes', { group: 'Servidor y datos' }),
+        row('db', 'Base de datos', 'Incluida: corre en el mismo servidor y no suma. Administrada: servicio aparte, ≈ $25 al mes.', true, S.opt.db === 'adm' ? 25 : 0, 'mes', { group: 'Servidor y datos', opts: ['db', [['srv', 'Incluida'], ['adm', 'Administrada']]] }),
+        row('bak', 'Copias de seguridad', 'Respaldo diario fuera del servidor.', true, 5, 'mes', { group: 'Servidor y datos' }),
+        row('files', 'Almacenamiento de archivos', 'Almacenamiento de objetos. Varios dan 10 GB gratis y luego ≈ $0,015 por GB al mes.', selMods.includes('archivos'), 0, 'mes', { group: 'Servidor y datos' }),
+        row('mail', 'Correo transaccional', 'Gratis: unos 3.000 correos al mes. Pro: ≈ $20 por 50.000.', true, S.opt.mail === 'pro' ? 20 : 0, 'mes', { group: 'Correo, IA y monitoreo', opts: ['mail', [['free', 'Gratis'], ['pro', 'Pro']]] }),
+        row('ia', 'Uso de modelos de IA', 'Lo que gasta la API según el modelo y las consultas. Se calcula abajo; si ya sabés el gasto real, escribilo.', aiSel.length > 0, api, 'mes', { group: 'Correo, IA y monitoreo' }),
+        row('mon', 'Monitoreo de errores', 'Gratis para 1 persona. Plan de equipo ≈ $26 al mes.', true, S.opt.mon === 'team' ? 26 : 0, 'mes', { group: 'Correo, IA y monitoreo', opts: ['mon', [['free', 'Gratis'], ['team', 'Equipo']]] }),
+        row('sms', 'SMS o WhatsApp', 'Se paga por mensaje enviado.', false, 0, 'uso', { group: 'Correo, IA y monitoreo' })
+      );
+      if (T.stores) rows.push(row('apple', 'Cuenta de desarrollador iOS', 'Obligatoria para publicar en la App Store.', true, 99, 'ano', { group: 'Tiendas de apps' }), row('gplay', 'Cuenta de desarrollador Android', 'Pago único para publicar en Google Play.', true, 25, 'unico', { group: 'Tiendas de apps' }));
+    }
+    mantDefault = T.mant;
+    if (T.mk) market = T.mk;
+    R.soft = { T, selMods, crudN, pagN, ph, items, aiItems, aiSel, pct, tOn, devH, aiH, devSc, aiSc, unitH, aiUnit };
+  }
+
+  if (S.cat === 'video') {
+    const VV = VT.find(v => v.id === S.vtype) || VT[1];
+    const count = clamp(Math.round(num(S.vcount, 1)), 1, 200);
+    const fmtX = S.fmt === 'ambos' ? .5 : 0;
+    const extraOnce = (S.vExtra || []).filter(x => !x.per).map(x => [String(x.name || 'Tarea'), Math.max(0, num(x.h))]);
+    const extraPer = (S.vExtra || []).filter(x => x.per).map(x => [String(x.name || 'Tarea'), Math.max(0, num(x.h))]);
+    const onceT = VV.once.concat(extraOnce), perT = VV.tasks.concat(extraPer);
+    const onceH = onceT.reduce((a, x) => a + x[1], 0), perV = perT.reduce((a, x) => a + x[1], 0) + fmtX, prodH = perV * count;
+    const rondas = clamp(Math.round(num(S.rondas, 0)), 0, 10), rondH = rondas * VV.ronda;
+    col = S.col === null ? .10 : clamp(num(S.col), 0, 1);
+    groups = [
+      { key: 'prep', n: 'Preparación', c: 'var(--g1)', h: onceH, items: onceT.map(x => ({ n: x[0], ct: x[0], cd: '', h: x[1] })) },
+      { key: 'prod', n: 'Producción', c: 'var(--g2)', h: prodH, items: perT.map(x => ({ n: x[0], ct: x[0] + ' (' + count + (count === 1 ? ' video)' : ' videos)'), cd: fh(x[1]) + ' por video', h: x[1] * count })).concat(fmtX ? [{ n: 'Versión en otro formato', ct: 'Versión en otro formato', cd: '0,5 h por video', h: fmtX * count }] : []) },
+      { key: 'rondas', n: 'Rondas de cambios', c: 'var(--g4)', h: rondH, items: [], list: [rondas + (rondas === 1 ? ' ronda' : ' rondas') + ' de ajustes sobre el video editado'] }
+    ];
+    rows = [
+      row('gen', 'IA generativa (video e imagen)', 'Plan mensual con créditos para imagen y video.', S.vtype !== 'tutorial', 50, 'mes', { cobro: false, group: 'Herramientas' }),
+      row('tres', 'Software 3D', 'Para modelar, animar y renderizar. Hay opciones gratuitas.', S.vtype === 'anim3d', 0, 'mes', { cobro: false, group: 'Herramientas' }),
+      row('voz', 'Voz con IA', 'Plan de voz sintética, si lo usás aparte.', false, 0, 'mes', { cobro: false, group: 'Herramientas' })
+    ];
+    toolsMonthly = rows.reduce((a, r) => a + r.monthly, 0);
+    R.video = { VV, count, rondas, fmtX, onceH, perV, prodH, rondH };
+  }
+
+  if (S.cat === 'auto') {
+    const code = S.plat === 'codigo';
+    const flujos = clamp(Math.round(num(S.flujos, 1)), 1, 50), integ = clamp(Math.round(num(S.integ, 1)), 1, 50), pasos = clamp(Math.round(num(S.pasos, 0)), 0, 50);
+    const tasks = [['Mapeo del proceso', 2, 'd'], ['Diseño de los flujos', flujos, 'd']].concat(code ? [['Preparar la base del proyecto', 3, 'c']] : [])
+      .concat([['Integraciones (' + integ + ')', integ * 3, 'c'], ['Errores y reintentos', flujos * 1.5, 'c']]).concat(S.humano ? [['Aprobación humana', 2, 'c']] : [])
+      .concat(pasos ? [['Pasos con IA (' + pasos + ')', pasos * 2, 'i']] : []).concat((S.aExtra || []).map(x => [String(x.name || 'Tarea'), Math.max(0, num(x.h)), 'c']))
+      .concat([['Pruebas con datos reales', flujos + 1, 'p'], ['Documentación y entrega', 1.5, 'p']]);
+    const g = k => tasks.filter(t => t[2] === k);
+    const mk = (key, n, c, k) => ({ key, n, c, h: g(k).reduce((a, t) => a + t[1], 0), items: g(k).map(t => ({ n: t[0], ct: t[0], cd: '', h: t[1] })) });
+    groups = [mk('diseno', 'Diseño del flujo', 'var(--g1)', 'd'), mk('constr', 'Construcción', 'var(--g2)', 'c')];
+    if (pasos) groups.push(mk('ia', 'Inteligencia artificial', 'var(--g3)', 'i'));
+    groups.push(mk('pruebas', 'Pruebas y entrega', 'var(--g4)', 'p'));
+    col = S.col === null ? .15 : clamp(num(S.col), 0, 1);
+    const iaA = pasos ? apiCost(S.amodel, S.auso, 1000, 300) : 0;
+    if (pasos) aiUse = { mk: 'amodel', uk: 'auso', list: [[1000, '1.000'], [2000, '2.000'], [10000, '10.000'], [50000, '50.000']], lab: 'Ejecuciones con IA al mes', tin: 1000, tout: 300, id: 'ia_auto', est: iaA, model: S.amodel };
+    rows = [
+      S.plat === 'nube' ? row('plat_nube', 'Plataforma de automatización (nube)', 'Plan del proveedor en la nube. Ronda $20–24 al mes con unas 2.500 ejecuciones.', true, 24, 'mes', { group: 'Plataforma e IA' })
+        : row(code ? 'plat_cod' : 'plat_srv', code ? 'Servidor (VPS)' : 'Plataforma de automatización (tu servidor)', 'Versión que se instala en un servidor virtual de ≈ $7 al mes.', true, 7, 'mes', { group: 'Plataforma e IA' }),
+      row('ia_auto', 'Uso de modelos de IA', 'Lo que gasta la API en los pasos con IA. Se calcula abajo; si ya sabés el gasto real, escribilo.', pasos > 0, iaA, 'mes', { group: 'Plataforma e IA' })
+    ];
+    mantDefault = 3;
+    R.auto = { flujos, integ, pasos, code, tasks };
+  }
+
+  /* horas y precio */
+  const subH = groups.reduce((a, g) => a + g.h, 0);
+  const totalH = subH * (1 + col);
+  const mantH = S.mant === null ? mantDefault : Math.max(0, num(S.mant));
+  const mantFijo = Math.max(0, num(S.mantFijo));
+  const ivaRate = S.iva && !S.exportacion ? .13 : 0;
+  const tools = S.cat !== 'video' ? 0 : S.hfMode === 'mes' ? toolsMonthly : S.hfMode === 'prop' ? toolsMonthly * Math.min(1, totalH / 100) : 0;
+  const cobroRows = rows.filter(r => r.cobroable && r.on);
+  const mine = cobroRows.filter(r => r.cobro === 'yo'), direct = cobroRows.filter(r => r.cobro === 'cliente');
+  const mineMonthlyCost = mine.reduce((a, r) => a + r.monthly, 0);
+  const mineMonthly = mineMonthlyCost * (1 + m);
+  const mineOnce = mine.reduce((a, r) => a + r.once, 0) * (1 + m);
+  const directMonthly = direct.reduce((a, r) => a + r.monthly, 0);
+  const directOnce = direct.reduce((a, r) => a + r.once, 0);
+  const extraFn = r => (!tOn ? 0 : S.cobrar === 'mitad' ? ahorroH * r * .5 : S.cobrar === 'todo' ? ahorroH * r : 0);
+  const price = r => { const trabajo = totalH * r, base = extraFn(r), sub = trabajo + base + tools + mineOnce, iva = sub * ivaRate; return { rate: r, trabajo, base, work: trabajo + base, sub, iva, total: sub + iva, mant: mantH * r + mantFijo }; };
+  const P = price(rate), PF = price(rateOf('freelance')), PE = price(rateOf('empresa'));
+  Object.assign(R, { rate, pace, col, groups, subH, totalH, mantH, mantFijo, ivaRate, tools, toolsMonthly, rows, mine, direct, mineMonthly, mineMonthlyCost, mineOnce, directMonthly, directOnce, ahorroH, tOn, aiUse, P, PF, PE, margin: m });
+  R.weeks = totalH / pace;
+  R.plazo = plazo(R.weeks);
+  R.cuota = P.mant + mineMonthly;
+  R.cuotaIVA = R.cuota * (1 + ivaRate);
+  R.market = market && S.modo !== 'comparar' ? (() => { const pr = P.work, lo = market[0], hi = market[1], k = pr < lo ? 'lo' : pr > hi ? 'hi' : 'ok'; return { lo, hi, k, pr, pctLo: Math.round((1 - pr / lo) * 100), pctHi: Math.round((pr / hi - 1) * 100) }; })() : null;
+
+  /* precio por grupo y por ítem (para la cotización detallada): suma exacta al trabajo */
+  const unitPrice = (1 + col) * rate, extraTotal = extraFn(rate);
+  const savedTotal = extraShare.reduce((a, s) => a + s.saved, 0);
+  const allItems = [];
+  groups.forEach(g => { if (g.items.length) g.items.forEach(x => allItems.push({ g, x, w: x.h * unitPrice + (savedTotal > 0 ? extraTotal * (((extraShare.find(s => s.x === x) || {}).saved) || 0) / savedTotal : 0) })); else allItems.push({ g, x: null, w: g.h * unitPrice }); });
+  const amounts = splitExact(P.work, allItems.map(a => a.w));
+  groups.forEach(g => { g.price = 0; });
+  allItems.forEach((a, i) => { a.g.price += amounts[i]; if (a.x) a.x.price = amounts[i]; });
+  /* cronograma */
+  let acc = 0;
+  groups.forEach(g => { const from = acc; acc += g.h * (1 + col); g.w0 = Math.floor(from / pace) + 1; g.w1 = Math.max(g.w0, Math.ceil(acc / pace)); });
+  R.lastWeek = groups.length ? groups[groups.length - 1].w1 : 0;
+
+  /* plan de pagos */
+  const HIT = (S.plans.hitos && S.plans.hitos[S.cat]) || HITOS[S.cat];
+  let plan, cuando;
+  if (S.pay === 'dos') { const a = clamp(Math.round(num(S.ant, 50)), 0, 100); plan = [['Al aprobar la propuesta', a], ['Al entregar', 100 - a]]; cuando = ['Al aprobar', 'Semana ' + R.lastWeek]; }
+  else if (S.pay === 'pct') { plan = S.plans.pct || PCT_DEFAULT; cuando = plan.map((_, i) => i === 0 ? 'Al aprobar' : i === plan.length - 1 ? 'Al entregar' : 'Durante el proyecto'); }
+  else if (S.pay === 'hitos') { plan = HIT; const ends = S.cat === 'soft' && plan === HITOS.soft ? ['Al aprobar', 'Semana ' + groups[0].w1, 'Semana ' + (groups.find(g => g.key === 'pruebas') || groups[groups.length - 1]).w0, 'Semana ' + R.lastWeek] : null; cuando = ends || plan.map((_, i) => i === 0 ? 'Al aprobar' : i === plan.length - 1 ? 'Al entregar' : 'Según avance'); }
+  else if (S.pay === 'modulos') { const w = groups.map(g => g.h); const p = splitExact(100, w.some(x => x > 0) ? w : w.map(() => 1)); plan = groups.map((g, i) => [g.n, p[i]]); cuando = groups.map(g => 'Semana ' + g.w1); }
+  else { const a = clamp(Math.round(num(S.cAnt, 20)), 0, 100), n = clamp(Math.round(num(S.cN, 4)), 1, 24); const parts = splitExact(100 - a, Array(n).fill(1)); plan = [['Anticipo', a]].concat(parts.map((p, i) => ['Cuota ' + (i + 1), p])); cuando = ['Al aprobar'].concat(parts.map((_, i) => 'Mes ' + (i + 1))); }
+  plan = plan.map(x => [String(x[0]), Math.max(0, num(x[1]))]);
+  const pctSum = Math.round(plan.reduce((a, x) => a + x[1], 0) * 10) / 10;
+  const payTotal = S.modo === 'comparar' ? PF.total : P.total;
+  const amts = Math.abs(pctSum - 100) < .05 ? splitExact(payTotal, plan.map(x => x[1])) : plan.map(x => Math.round(payTotal * x[1] / 100));
+  R.plan = plan.map((x, i) => ({ l: x[0], p: x[1], amt: amts[i], cuando: cuando[i] || '' }));
+  R.planSum = pctSum; R.planOk = Math.abs(pctSum - 100) < .05; R.planEditable = ['pct', 'hitos'].includes(S.pay);
+
+  /* impuestos con las reglas de CRTaxes */
+  R.tax = taxes(S, RL, P, PE, tools);
+  return R;
+}
+function apiCost(k, uso, tin, tout) { const x = MODEL[k] || MODEL.std; return x[1] === null ? null : Math.max(0, num(uso)) * (tin * x[1] + tout * x[2]) / 1e6; }
+
+/* Renta y CCSS con las reglas de CRTaxes: lo que suma este proyecto a tu año. */
+function taxes(S, RL, P, PE, tools) {
+  const tc = Math.max(1, num(S.tc, RL.tc || 460));
+  if (S.modo === 'empresa') {
+    const margen = clamp(num(S.pj.margen, 35), 0, 100) / 100, otras = Math.max(0, num(S.pj.otras));
+    const util = P.work * margen * tc, brutoAnual = otras + P.work * tc;
+    const f = (u, bruto) => bruto <= RL.pjUmbral ? progressive(u, RL.pj) : u * RL.pjGeneral;
+    const isr = (f(otras * margen + util, brutoAnual) - f(otras * margen, otras)) / tc;
+    return { kind: 'pj', margen, util: util / tc, renta: isr, neto: util / tc - isr - tools, overUmbral: brutoAnual > RL.pjUmbral, tc };
+  }
+  const work = S.modo === 'comparar' ? null : P.work;
+  const w = work === null ? P.work : work;
+  const planilla = S.fis.sit === 'planilla';
+  const salAnual = planilla ? Math.max(0, num(S.fis.salario)) * 12 : 0;
+  const brackets = planilla ? (() => { const left = Math.max(0, RL.pf[0][1] - salAnual); return [[0, left, 0], [left, RL.pf[1][1], RL.pf[1][2]]].concat(RL.pf.slice(2)); })() : RL.pf;
+  const ccssY = g => { if (g <= 0) return { y: 0, cat: 0, rate: 0 }; const ref = g / 12, sb = Math.max(ref, RL.bmcSem), ib = Math.max(ref, RL.bmcIvm); let i = RL.cats.findIndex(c => sb <= c[0]); if (i < 0) i = RL.cats.length - 1; const c = RL.cats[i]; return { y: 12 * (c[1] * sb + c[2] * ib), cat: i + 1, rate: c[1] + c[2] }; };
+  const ficto = S.fis.ded !== 'real';
+  const dedPct = ficto ? RL.ficto : clamp(num(S.fis.gastos), 0, 95) / 100;
+  const year = g => { const c = ccssY(g); const taxable = Math.max(0, g * (1 - dedPct) - (ficto && RL.ccssConFicto ? c.y : 0)); return { c, taxable, isr: progressive(taxable, brackets) }; };
+  const otros = Math.max(0, num(S.fis.otros)), pGross = w * tc;
+  const y0 = year(otros), y1 = year(otros + pGross);
+  const renta = (y1.isr - y0.isr) / tc, ccss = (y1.c.y - y0.c.y) / tc;
+  const marg = (brackets.find(([lo, hi]) => y1.taxable > lo && y1.taxable <= hi) || [0, 0, 0])[2];
+  return { kind: 'pf', renta, ccss, neto: w - renta - ccss - tools, marg, cat0: y0.c.cat, cat1: y1.c.cat, rate1: y1.c.rate, planilla, salAnual, exentoLibre: planilla ? Math.max(0, RL.pf[0][1] - salAnual) : RL.pf[0][1], taxable0: y0.taxable, taxable1: y1.taxable, brackets, ficto, tc };
+}
+</script>
+<script id="ui">
+/* ================================================================
+   INTERFAZ
+   ================================================================ */
+const KEY_DRAFT = 'cotizador.draft.v4', KEY_PERFIL = 'cotizador.perfil.v1', KEY_PAGO = 'cotizador.pago.v1', KEY_THEME = 'cotizador.tema', KEY_RULES = 'cotizador.reglas.v1', KEY_LIST = 'cotizador.guardadas.v4';
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (s, r = document) => r.querySelector(s);
+
+let S = hydrate(ls.get(KEY_DRAFT, null));
+const P = Object.assign({ nombre: '', empresa: '', titulo: 'Software, video y automatización con IA', email: '', tel: '', web: '', idfiscal: '', color: '#3651d4' }, ls.get(KEY_PERFIL, {}));
+const PAY = Object.assign({ sinpeNum: '', sinpeNombre: '', banco: '', iban: '', titular: '', tarjeta: '', paypal: '' }, ls.get(KEY_PAGO, {}));
+
+/* ---------- reglas fiscales: se piden a CRTaxes; si falla, copia guardada o incluida ---------- */
+let RULES = { data: normRules(RULES_FALLBACK), status: 'load', when: null };
+(() => { const c = ls.get(KEY_RULES, null); if (c && c.json) { try { RULES = { data: normRules(c.json), status: 'load', when: c.when, cached: true }; } catch (e) { /* copia dañada: se ignora */ } } })();
+async function loadRules() {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(RULES_URL, { signal: ctl.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    RULES = { data: normRules(j), status: 'ok', when: new Date().toISOString() };
+    ls.set(KEY_RULES, { json: j, when: RULES.when });
+  } catch (e) {
+    RULES.status = RULES.cached ? 'cache' : 'local';
+  } finally { clearTimeout(timer); render(); }
+}
+
+/* ---------- tema ---------- */
+function applyTheme() {
+  const t = ls.get(KEY_THEME, null) || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+}
+applyTheme();
+
+/* ---------- íconos ---------- */
+const I = {
+  chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  check: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  layers: '<svg class="layers" width="14" height="14" viewBox="0 0 24 24" role="img" aria-label="Lo trae tu base"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 16 10 5 10-5"/></svg>',
+  info: '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
+  lock: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  down: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  up: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0-4 4m4-4 4 4"/><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>',
+  eye: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+};
+const tip = (text, side = '') => `<button type="button" class="tip ${side}" aria-label="Más información">?<span class="bb" role="tooltip">${text}</span></button>`;
+const seg = (list, cur, act, cls = '', label = '') => `<div class="seg ${cls}" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${list.map(([v, n]) => `<button type="button" data-a="${act}" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}">${n}</button>`).join('')}</div>`;
+const stepper = (val, act, label, unit = '') => `<span class="stepper"><button type="button" data-a="${act}" data-v="-1" aria-label="Menos ${esc(label)}">−</button><span class="num">${esc(val)}${unit}</span><button type="button" data-a="${act}" data-v="1" aria-label="Más ${esc(label)}">+</button></span>`;
+const sw = (on, act, label) => `<button type="button" class="switch" data-a="${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
+
+/* ================= render ================= */
+let R = null, queued = false, anchor = null, afterRender = null;
+const keyOf = e => e && e.dataset ? (e.dataset.k || (e.dataset.a ? e.dataset.a + '|' + (e.dataset.o || '') + '|' + (e.dataset.v || '') : '')) : '';
+/* Guarda dónde estaba en pantalla el control que se tocó, para dejarlo en el mismo lugar después de redibujar. */
+function anchorOn(el, key) { const k = key || keyOf(el); if (k && el) anchor = { k, top: el.getBoundingClientRect().top }; }
+function findKey(k) { return [...document.querySelectorAll('[data-k],[data-a]')].find(e => keyOf(e) === k); }
+function topOffset() { const t = document.querySelector('.top'); return (t && getComputedStyle(t).position === 'sticky' ? t.offsetHeight : 0) + 12; }
+function render() {
+  if (queued) return; queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    const key = keyOf(document.activeElement);
+    R = compute(S, RULES.data);
+    $('#app').innerHTML = header() + `<main>${cats()}<div class="cols"><section class="steps" aria-label="Pasos">${progress()}${steps()}</section><aside class="side" aria-label="Resumen">${receipt()}</aside></div></main>` + footer() + mbar();
+    if (anchor) { const a = anchor; anchor = null; const el = findKey(a.k); if (el) { const d = el.getBoundingClientRect().top - a.top; if (Math.abs(d) > 1) window.scrollTo({ top: window.scrollY + d, left: 0, behavior: 'instant' }); } }
+    if (key) { const el = findKey(key); if (el) el.focus({ preventScroll: true }); }
+    if (afterRender) { const f = afterRender; afterRender = null; f(); }
+    ls.set(KEY_DRAFT, S);
+  });
+}
+
+/* ---------- archivo JSON: cambios sin guardar ---------- */
+const KEY_SAVED = 'cotizador.archivo.v4';
+const UI_KEYS = ['open', 'done', '_det', '_helperOpen', '_payData', 'impOpen'];
+function sigOf(st) { const c = {}; Object.keys(defaults()).forEach(k => { if (!UI_KEYS.includes(k)) c[k] = st[k]; }); return JSON.stringify(c); }
+let FILE = ls.get(KEY_SAVED, null);
+if (!FILE || typeof FILE.sig !== 'string') { FILE = { sig: sigOf(S), name: '' }; ls.set(KEY_SAVED, FILE); }
+function markSaved(name) { FILE = { sig: sigOf(S), name: name || FILE.name || '' }; ls.set(KEY_SAVED, FILE); }
+const isDirty = () => sigOf(S) !== FILE.sig;
+
+function header() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  return `<header class="top">
+  <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><b>Cotizador</b></div>
+  <div class="fields">
+    <label class="fld" style="flex:2 1 200px">Proyecto<input type="text" data-in="proyecto" data-k="proyecto" value="${esc(S.proyecto)}" placeholder="Plataforma de citas con IA"></label>
+    <label class="fld" style="flex:1 1 150px">Cliente<input type="text" data-in="cliente" data-k="cliente" value="${esc(S.cliente)}" placeholder="Clínica Sol"></label>
+  </div>
+  <div class="acts">
+    ${seg([['freelance', 'Freelance'], ['empresa', 'Empresa'], ['comparar', 'Comparar']], S.modo, 'modo', '', 'Cómo cotizar')}
+    ${fileGroup('top')}
+    <button type="button" class="icon-btn" data-a="theme" aria-label="${dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}">${dark ? I.sun : I.moon}</button>
+    <button type="button" class="btn pri" data-a="preview" data-v="resumen">${I.eye}Ver cotización</button>
+  </div>
+</header>`;
+}
+function fileGroup(where) {
+  const dirty = isDirty();
+  const saveTip = dirty ? 'Hay cambios sin guardar en el archivo' : FILE.name ? 'Guardada como ' + FILE.name : 'Guardar la cotización en un archivo JSON';
+  return `<div class="filegrp" role="group" aria-label="Archivo de la cotización">
+    <label class="btn sm filebtn" title="Abrir una cotización guardada (Ctrl+O)">${I.up}<span class="t">Abrir</span><input type="file" accept="application/json,.json" data-file="json" id="${where}-open" aria-label="Abrir una cotización guardada en JSON"></label>
+    <button type="button" class="btn sm${dirty ? ' dirty' : ''}" data-a="exportJson" data-k="save-${where}" title="${esc(saveTip)} (Ctrl+S)" aria-label="Guardar JSON${dirty ? ': hay cambios sin guardar' : ''}">${I.down}<span class="t">Guardar</span>${dirty ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>
+  </div>`;
+}
+function cats() {
+  const c = [['soft', 'Software', 'Webs, sistemas, SaaS y agentes', '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>'], ['video', 'Video con IA', 'Tutoriales, redes, generativo y 3D', '<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3z"/>'], ['auto', 'Automatización con IA', 'Flujos, integraciones y agentes', '<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H14a3 3 0 0 1 3 3v6.5"/><path d="m14 13 3 3 3-3"/>']];
+  return `<nav class="cats" aria-label="Qué vas a cotizar">${c.map(([id, n, s, p]) => `<button type="button" data-a="cat" data-v="${id}" aria-pressed="${S.cat === id}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span><b>${n}</b><small>${s}</small></span></button>`).join('')}</nav>`;
+}
+function progress() {
+  const done = Object.keys(S.done).filter(k => S.done[k]).length;
+  return `<div class="prog"><span class="num">Paso ${S.open || Math.min(7, done + 1)} de 7</span><div class="bar"><i style="width:${Math.round(done / 7 * 100)}%"></i></div></div>`;
+}
+function stepBox(n, title, sum, body) {
+  const open = S.open === n, done = !!S.done[n];
+  return `<section class="step${open ? ' open' : ''}${done ? ' done' : ''}">
+  <button type="button" class="sh" data-a="open" data-v="${n}" aria-expanded="${open}"><span class="badge num">${done && !open ? '✓' : n}</span><span class="t"><b>${title}</b><span class="num">${esc(sum)}</span></span>${I.chev}</button>
+  ${open ? `<div class="sb">${body}${n < 7 ? `<div class="next"><button type="button" class="btn pri" data-a="next" data-v="${n}">Siguiente</button></div>` : ''}</div>` : ''}
+</section>`;
+}
+function steps() {
+  const t = { soft: ['Tipo de proyecto', 'Módulos', 'Inteligencia artificial', 'Infraestructura'], video: ['Tipo de video', 'Cantidad y formato', 'Producción', 'Herramientas'], auto: ['Tipo de flujo', 'Plataforma y tamaño', 'Tareas', 'Infraestructura'] }[S.cat];
+  return [
+    stepBox(1, t[0], sum1(), S.open === 1 ? body1() : ''),
+    stepBox(2, t[1], sum2(), S.open === 2 ? body2() : ''),
+    stepBox(3, t[2], sum3(), S.open === 3 ? body3() : ''),
+    stepBox(4, t[3], sum4(), S.open === 4 ? body4() : ''),
+    stepBox(5, 'Tarifa, colchón e IVA', usd(R.rate) + '/h · colchón ' + Math.round(R.col * 100) + '% · ' + (R.ivaRate ? 'IVA 13%' : S.exportacion ? 'exportación sin IVA' : 'sin IVA'), S.open === 5 ? body5() : ''),
+    stepBox(6, 'Forma de pago', ({ dos: '2 pagos', pct: 'Porcentajes', hitos: 'Hitos', modulos: 'Por etapas', cuotas: 'Cuotas' }[S.pay]) + ' · ' + R.plan.length + ' pagos · ' + Object.keys(METHODS).filter(k => S.methods[k]).map(k => METHODS[k][0]).join(', '), S.open === 6 ? body6() : ''),
+    stepBox(7, 'Cotización', P.nombre ? 'De ' + P.nombre + (S.cliente ? ' para ' + S.cliente : '') : 'Completá tus datos y descargá', S.open === 7 ? body7() : '')
+  ].join('');
+}
+
+/* ---------- resúmenes ---------- */
+function sum1() {
+  if (S.cat === 'soft') { const T = R.soft.T; return T.n + (T.mk ? ' · mercado ' + kusd(T.mk[0]) + '–' + kusd(T.mk[1]) : ''); }
+  if (S.cat === 'video') return R.video.VV.n + ' · ' + R.video.VV.s;
+  return (ATP.find(a => a[0] === S.atpl) || ATP[0])[1];
+}
+function sum2() {
+  if (S.cat === 'soft') return R.soft.items.filter(x => x.id !== 'setup').length + ' módulos · ' + (R.tOn ? 'base al ' + S.tPct + '% · ' : 'desde cero · ') + fh(R.soft.devH);
+  if (S.cat === 'video') return R.video.count + (R.video.count === 1 ? ' video' : ' videos') + ' · ' + R.video.VV.dur + ' · ' + (S.fmt === 'ambos' ? 'ambos formatos' : S.fmt) + ' · ' + R.video.rondas + (R.video.rondas === 1 ? ' ronda' : ' rondas');
+  return { srv: 'Plataforma en tu servidor', nube: 'Plataforma en la nube', codigo: 'Código propio' }[S.plat] + ' · ' + R.auto.flujos + ' flujos · ' + R.auto.integ + ' apps · ' + R.auto.pasos + ' con IA';
+}
+function sum3() {
+  if (S.cat === 'soft') return R.soft.aiItems.length ? R.soft.aiItems.length + ' funciones · ' + fh(R.soft.aiH) : 'Sin IA';
+  return fh(R.subH) + (S.cat === 'video' ? ' de producción' : ' de trabajo');
+}
+function sum4() {
+  if (S.cat === 'video') return R.tools ? usd(R.tools) + ' en herramientas' : 'sin costo extra';
+  return [R.mineMonthly ? usd(R.mineMonthly) + '/mes te paga' : '', R.directMonthly ? '≈ ' + usd(R.directMonthly) + '/mes directo' : '', R.mantH ? 'mantenimiento ' + fh(R.mantH) : 'sin mantenimiento'].filter(Boolean).join(' · ');
+}
+
+/* ---------- paso 1 ---------- */
+function body1() {
+  if (S.cat === 'soft') return `<div class="cards">${TPLS.map(t => `<button type="button" class="card" data-a="tpl" data-v="${t.id}" aria-pressed="${S.tpl === t.id}"><b>${t.n}</b><span>${t.s}</span><span class="ft num">${t.mk ? 'Mercado ' + kusd(t.mk[0]) + '–' + kusd(t.mk[1]) : 'Rango por definir'}</span></button>`).join('')}</div>`;
+  if (S.cat === 'video') return `<div class="cards">${VT.map(v => `<button type="button" class="card" data-a="vtype" data-v="${v.id}" aria-pressed="${S.vtype === v.id}"><b>${v.n}</b><span>${v.s}</span><span class="ft num">≈ ${fh(v.tasks.reduce((a, x) => a + x[1], 0))} por video</span></button>`).join('')}</div>`;
+  return `<div class="cards">${ATP.map(([id, n, s]) => `<button type="button" class="card" data-a="atpl" data-v="${id}" aria-pressed="${S.atpl === id}"><b>${n}</b><span>${s}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- paso 2 ---------- */
+function body2() {
+  if (S.cat === 'soft') {
+    const so = R.soft, T = so.T, tApplies = !T.web;
+    const groupsDef = T.web ? [['Sitio web', 'web']] : [['Base del sistema', 'base'], ['Del negocio', 'neg']];
+    const sel = (S.mods || T.mods);
+    const r2 = v => Math.round(v * 100) / 100;
+    const chip = id => {
+      const md = MODS[id], on = sel.includes(id), it = so.items.find(x => x.id === id), isT = R.tOn && !!md.t;
+      const unit = so.unitH(id), q = it ? (it.q || 1) : 1, sc = unit * q, h = isT ? sc * so.pct : sc, ov = S.hOv[id] !== undefined;
+      const toggle = `<button type="button" class="ct" data-a="mod" data-v="${id}" aria-pressed="${on}"><span class="box">${I.check}</span><span class="n">${md.n}</span>${isT ? I.layers : ''}</button>`;
+      if (!on) return `<div class="chip mchip">${toggle}<span class="hrs num">${fh(h)}${isT ? `<s>${fh(sc)}</s>` : ''}</span></div>`;
+      const sub = [md.qty && q > 1 ? `${fh(unit)} × ${q} = ${fh(sc)}` : '', isT ? `con la base: ${fh(h)}` : ''].filter(Boolean).join(' · ');
+      return `<div class="chip mchip on">${toggle}<label class="hin${ov ? ' edited' : ''}"><input class="num" inputmode="decimal" data-in="hOv.${id}" data-t="num" data-k="h-${id}" value="${r2(unit)}" aria-label="Horas desde cero de ${md.n}${md.qty ? ' por módulo' : ''}"><small>h${md.qty ? ' c/u' : ''}</small></label>${sub ? `<span class="sub num">${sub}</span>` : ''}</div>`;
+    };
+    const counters = [];
+    if (sel.includes('crud') && !T.web) counters.push(`<span class="row"><span class="lbl">Módulos propios</span>${stepper(so.crudN, 'crudN', 'módulos')}<span class="muted" style="font-size:12px">cada uno: crear, listar, editar y borrar</span></span>`);
+    if (sel.includes('paginas') && T.web) counters.push(`<span class="row"><span class="lbl">Páginas</span>${stepper(so.pagN, 'pagN', 'páginas')}<span class="muted" style="font-size:12px">incluye la principal</span></span>`);
+    const tbox = `<div class="tbox${R.tOn ? ' on' : ''}">
+      <div class="row" style="flex-wrap:nowrap"><span style="width:38px;height:38px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex:none">${I.layers}</span>
+        <span style="flex:1;min-width:0"><span class="lbl" style="font-size:15px">Base Tenshi ${tip('<b>Tu framework, privado.</b> Los módulos con el ícono de capas ya existen en Tenshi y se configuran. El cliente nunca ve el nombre.')}</span><span class="muted" style="display:block;font-size:13px">${!tApplies ? 'No aplica para landings ni sitios web.' : R.tOn ? 'Los módulos con capas se configuran. El resto, desde cero.' : 'Apagado: todos los módulos se programan desde cero.'}</span></span>
+        ${tApplies ? sw(S.tenshi, 'tenshi', 'Usar Tenshi como base') : ''}</div>
+      ${R.tOn ? `<div class="row on-surface" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <span class="lbl">Con Tenshi tardás ${seg([[30, '30%'], [50, '50%'], [70, '70%']], S.tPct, 'tPct', 'sm')} ${tip('Porcentaje de las horas normales que te toma cada módulo de Tenshi. Por defecto, la mitad.')}</span>
+        <span class="lbl">Cobrar el ahorro ${seg([['no', 'Nada'], ['mitad', 'La mitad'], ['todo', 'Todo']], S.cobrar, 'cobrar', 'sm')} ${tip('<b>Nada:</b> cobrás tus horas reales. <b>La mitad:</b> repartís el ahorro con el cliente. <b>Todo:</b> cobrás como si lo programaras desde cero. Va dentro del precio de cada módulo.', 'r')}</span></div>` : ''}
+    </div>`;
+    const setup = so.items.find(x => x.id === 'setup');
+    const fixed = [['an', 'Análisis y diseño', so.ph[0]], ['cal', 'Pruebas y seguridad', so.ph[1]], ['ent', 'Entrega', so.ph[2]]].concat(setup ? [['setup', 'Preparar la base', setup.h]] : []);
+    const fixedRow = `<div class="fixedh"><span class="lbl">Horas fijas ${tip('No dependen de los módulos que marqués. Cambialas si este proyecto necesita más o menos.')}</span>
+      ${fixed.map(([k, n, v]) => `<label class="pin${S.phOv[k] !== undefined ? ' edited' : ''}"><span>${n}</span><input class="num" inputmode="decimal" data-in="phOv.${k}" data-t="num" data-k="ph-${k}" value="${r2(v)}" aria-label="Horas de ${n}"><small>h</small></label>`).join('')}</div>`;
+    const extras = (S.extra || []).length ? `<div><p class="gtitle">Tus módulos</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Módulo</th><th class="r">Horas desde cero</th><th class="r">${R.tOn ? 'Con tu base' : 'Horas'}</th><th></th></tr></thead><tbody>
+      ${so.items.filter(x => x.extra !== undefined).map(x => `<tr><td><input class="ed" data-in="extra.${x.extra}.name" data-k="xn-${x.extra}" value="${esc(x.n)}" aria-label="Nombre del módulo"></td><td class="r"><input class="ed n num" inputmode="decimal" data-in="extra.${x.extra}.h" data-t="num" data-k="xh-${x.extra}" value="${S.extra[x.extra].h}" aria-label="Horas del módulo"></td><td class="r num">${R.tOn ? `<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" data-in="extra.${x.extra}.t" data-t="bool" ${S.extra[x.extra].t ? 'checked' : ''}> lo trae la base</label> ` : ''}${fh(x.h)}</td><td><button type="button" class="x" data-a="extraDel" data-v="${x.extra}" aria-label="Quitar módulo">✕</button></td></tr>`).join('')}
+      </tbody></table></div></div>` : '';
+    const hasOv = Object.keys(S.hOv).some(k => !k.startsWith('ai_')) || Object.keys(S.phOv).length;
+    return `${tbox}${groupsDef.map(([n, g]) => `<div><p class="gtitle">${n}</p><div class="chips">${Object.keys(MODS).filter(id => MODS[id].g === g).map(chip).join('')}</div></div>`).join('')}
+      ${counters.join('')}
+      <div class="note">${I.info}<span>Las horas de cada módulo marcado son desde cero y se editan ahí mismo${R.tOn ? '. A los que tienen capas se les aplica el ' + S.tPct + '% de la base' : ''}.</span></div>
+      ${fixedRow}${extras}
+      <div class="row"><button type="button" class="btn sm" data-a="extraAdd">+ Agregar módulo propio</button>${hasOv ? '<button type="button" class="link" data-a="resetHours">Volver a las horas de fábrica</button>' : ''}</div>`;
+  }
+  if (S.cat === 'video') {
+    return `<div class="two">
+      <div class="row"><span class="lbl">Cantidad de videos</span>${stepper(R.video.count, 'vcount', 'videos')}</div>
+      <div class="row"><span class="lbl">Duración ${tip('Duración final de cada video según el tipo elegido.')}</span><span class="pill num">${R.video.VV.dur}</span></div>
+      <div class="row"><span class="lbl">Formato</span>${seg([['9:16', '9:16'], ['16:9', '16:9'], ['ambos', 'Ambos']], S.fmt, 'fmt', 'sm')}</div>
+      <div class="row"><span class="lbl">Rondas de cambios ${tip('Veces que el cliente pide ajustes sobre el video ya editado.', 'r')}</span>${seg([[1, '1'], [2, '2'], [3, '3']], R.video.rondas, 'rondas', 'sm')}</div>
+    </div>`;
+  }
+  return `<div class="row"><span class="lbl">Dónde corre ${tip('Plataforma visual en tu servidor o en la nube del proveedor. Código propio: con la cola y los webhooks de tu base.')}</span>${seg([['srv', 'Plataforma en tu servidor'], ['nube', 'Plataforma en la nube'], ['codigo', 'Código propio']], S.plat, 'plat', 'sm')}</div>
+    <div class="two">
+      <div class="row"><span class="lbl">Flujos ${tip('Cada proceso automático completo, de inicio a fin.')}</span>${stepper(R.auto.flujos, 'flujos', 'flujos')}</div>
+      <div class="row"><span class="lbl">Apps conectadas ${tip('WhatsApp, correo, CRM, hojas de cálculo…')}</span>${stepper(R.auto.integ, 'integ', 'apps')}</div>
+      <div class="row"><span class="lbl">Pasos con IA ${tip('Clasificar, resumir, extraer datos o redactar.')}</span>${stepper(R.auto.pasos, 'pasos', 'pasos con IA')}</div>
+      <div class="row"><span class="lbl">Aprobación humana ${tip('Una persona revisa antes de enviar, publicar o pagar.', 'r')}</span>${sw(S.humano, 'humano', 'Aprobación humana')}</div>
+    </div>`;
+}
+
+/* ---------- paso 3 ---------- */
+function taskTable(rows, extraKey, perToggle) {
+  return `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Tarea</th><th class="r">Detalle</th><th class="r">Horas</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div><button type="button" class="btn sm" data-a="${extraKey}Add">+ Agregar tarea</button></div>`;
+}
+function body3() {
+  if (S.cat === 'soft') {
+    if (R.soft.T.web) return `<div class="note">${I.info}Las landings y sitios web no llevan funciones de IA en esta plantilla. Elegí otro tipo si las necesitás.</div>`;
+    return `<div class="chips">${AIS.map(a => { const on = !!S.ai[a.id], isT = R.tOn, u = R.soft.aiUnit(a), h = isT ? u * R.soft.pct : u, ov = S.hOv['ai_' + a.id] !== undefined;
+        const toggle = `<button type="button" class="ct" data-a="ai" data-v="${a.id}" aria-pressed="${on}" title="${esc(a.tip)}"><span class="box">${I.check}</span><span class="n">${a.n}</span></button>`;
+        if (!on) return `<div class="chip mchip">${toggle}<span class="hrs num">${fh(h)}${isT ? `<s>${fh(u)}</s>` : ''}</span></div>`;
+        return `<div class="chip mchip on">${toggle}<label class="hin${ov ? ' edited' : ''}"><input class="num" inputmode="decimal" data-in="hOv.ai_${a.id}" data-t="num" data-k="h-ai_${a.id}" value="${Math.round(u * 100) / 100}" aria-label="Horas desde cero de ${a.n}"><small>h</small></label>${isT ? `<span class="sub num">con la base: ${fh(h)}</span>` : ''}</div>`; }).join('')}</div>
+      <div class="note">${I.info}<span>Las horas de cada función marcada se editan ahí mismo. Lo que gasta el modelo cada mes va en Infraestructura, como un servicio más.</span></div>
+      ${Object.keys(S.hOv).some(k => k.startsWith('ai_')) ? '<div><button type="button" class="link" data-a="resetAiHours">Volver a las horas de fábrica</button></div>' : ''}`;
+  }
+  if (S.cat === 'video') {
+    const v = R.video, VV = v.VV;
+    const fixed = VV.once.map(x => `<tr><td>${x[0]}</td><td class="r muted">una vez</td><td class="r num">${fh(x[1])}</td><td></td></tr>`).join('') + VV.tasks.map(x => `<tr><td>${x[0]}</td><td class="r muted num">${fh(x[1])} × ${v.count}</td><td class="r num">${fh(x[1] * v.count)}</td><td></td></tr>`).join('')
+      + (v.fmtX ? `<tr><td>Versión en otro formato</td><td class="r muted num">0,5 h × ${v.count}</td><td class="r num">${fh(.5 * v.count)}</td><td></td></tr>` : '');
+    const extra = (S.vExtra || []).map((x, i) => `<tr><td><input class="ed" data-in="vExtra.${i}.name" data-k="vn-${i}" value="${esc(x.name)}" aria-label="Nombre de la tarea"></td><td class="r"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" data-in="vExtra.${i}.per" data-t="bool" ${x.per ? 'checked' : ''}> por video</label></td><td class="r"><input class="ed n num" inputmode="decimal" data-in="vExtra.${i}.h" data-t="num" data-k="vh-${i}" value="${x.h}" aria-label="Horas"></td><td><button type="button" class="x" data-a="vExtraDel" data-v="${i}" aria-label="Quitar tarea">✕</button></td></tr>`).join('');
+    const ronda = `<tr><td>Rondas de cambios</td><td class="r muted num">${v.rondas} × ${fh(VV.ronda)}</td><td class="r num">${fh(v.rondH)}</td><td></td></tr>`;
+    return taskTable(fixed + extra + ronda, 'vExtra');
+  }
+  const fixed = R.auto.tasks.filter(t => !(S.aExtra || []).some(x => String(x.name || 'Tarea') === t[0])).map(t => `<tr><td>${esc(t[0])}</td><td></td><td class="r num">${fh(t[1])}</td><td></td></tr>`).join('');
+  const extra = (S.aExtra || []).map((x, i) => `<tr><td><input class="ed" data-in="aExtra.${i}.name" data-k="an-${i}" value="${esc(x.name)}" aria-label="Nombre de la tarea"></td><td></td><td class="r"><input class="ed n num" inputmode="decimal" data-in="aExtra.${i}.h" data-t="num" data-k="ah-${i}" value="${x.h}" aria-label="Horas"></td><td><button type="button" class="x" data-a="aExtraDel" data-v="${i}" aria-label="Quitar tarea">✕</button></td></tr>`).join('');
+  return taskTable(fixed + extra, 'aExtra');
+}
+
+/* ---------- paso 4 ---------- */
+function infraRow(r) {
+  const unit = { mes: 'mes', ano: 'año', unico: 'una vez', uso: 'uso' }[r.unit];
+  const m = R.margin;
+  let fin;
+  if (!r.on) fin = 'apagado';
+  else if (r.needsPrice) fin = 'poné el precio';
+  else if (!r.cobroable) fin = r.cost ? usd(r.cost) + ' /' + unit : 'sin costo';
+  else if (r.unit === 'uso') fin = r.cobro === 'yo' ? 'por uso +' + Math.round(m * 100) + '%' : 'por uso, directo';
+  else if (r.cobro === 'yo') fin = usdS((r.unit === 'mes' ? r.monthly : r.cost) * (1 + m)) + ' /' + unit + ' al cliente';
+  else fin = r.cost ? 'directo al proveedor' : 'sin costo';
+  return `<div class="irow${r.on ? '' : ' off'}">
+    <button type="button" class="chk" data-a="infra" data-v="${r.id}" aria-pressed="${r.on}" aria-label="Incluir ${esc(r.n)}">${I.check}</button>
+    <input class="ed ifn" type="text" data-in="names.${r.id}" data-k="nm-${r.id}" value="${esc(r.n)}" aria-label="Nombre del servicio">
+    ${tip(esc(r.tip))}
+    ${r.opts ? seg(r.opts[1], S.opt[r.opts[0]], 'opt', 'sm', 'Opción de ' + r.n).replace(/data-v="/g, `data-o="${r.opts[0]}" data-v="`) : '<span></span>'}
+    <span class="money num">$<input type="text" inputmode="decimal" data-in="costs.${r.id}" data-t="num" data-k="ct-${r.id}" value="${Math.round(r.cost * 100) / 100}" aria-label="Costo de ${esc(r.n)}"><small>/${unit}</small></span>
+    ${r.cobroable ? seg([['cliente', 'Del cliente'], ['yo', 'Te lo cobro']], r.cobro, 'cobro', 'sm', 'Cómo se cobra').replace(/data-v="/g, `data-o="${r.id}" data-v="`) : '<span></span>'}
+    <span class="fin num${r.cobro === 'yo' && r.on ? ' yo' : ''}">${fin}</span>
+  </div>`;
+}
+function body4() {
+  const groups = [];
+  R.rows.forEach(r => { let g = groups.find(x => x.n === r.group); if (!g) groups.push(g = { n: r.group, rows: [] }); g.rows.push(r); });
+  let ai = '';
+  if (R.aiUse) {
+    const u = R.aiUse, k = S[u.mk], est = u.est;
+    const txt = est === null ? 'Poné el precio en la fila' : k === 'local' ? '$0 de API (corre en tu servidor)' : est < 1 ? 'Gasto estimado: menos de $1 al mes' : 'Gasto estimado ≈ ' + usd(est) + ' al mes';
+    const tipT = k === 'otro' ? 'Escribí en la fila el gasto mensual del proveedor que uses.' : 'Supone ' + u.tin.toLocaleString('es-CR') + ' tokens de entrada y ' + u.tout + ' de salida por uso. Precio por millón: ' + MODEL[k][0] + ' $' + MODEL[k][1] + ' y $' + MODEL[k][2] + '. Referencia: Claude Haiku, Sonnet y Opus 5.5.';
+    ai = `<div class="panel on-surface"><div class="row"><b style="flex:1">Uso de modelos de IA</b><span class="num" style="font-weight:600">${txt}</span>${tip(tipT, 'r')}</div>
+      <div class="row"><span class="lbl" style="min-width:110px">Modelo</span>${seg([['basico', 'Básico'], ['std', 'Estándar'], ['avz', 'Avanzado'], ['otro', 'Otro'], ['local', 'Local']], k, 'model', 'sm')}</div>
+      <div class="row"><span class="lbl" style="min-width:110px">${u.lab}</span>${seg(u.list, S[u.uk], 'uso', 'sm')}</div></div>`;
+  }
+  const cobroInfo = S.cat === 'video' ? '' : `<div class="two">
+    <div class="mini"><b style="font-size:13px">Del cliente (cuenta directa)</b><p>El cliente abre la cuenta y paga directo al proveedor. Vos solo la configurás.</p></div>
+    <div class="mini"><div class="row" style="gap:8px"><b style="font-size:13px;flex:1">Te lo cobro</b>${stepper(Math.round(R.margin * 100), 'margin', 'margen', '%')}</div><p>Vos pagás el servicio y se lo cobrás en la cuota mensual con tu margen de intermediario.</p></div></div>`;
+  const tools = S.cat === 'video' ? `<div class="row"><span class="lbl">Cómo cobrás las herramientas ${tip('<b>Mes completo:</b> suma el mes entero. <b>Proporcional:</b> solo la parte del mes que usa el proyecto (100 h = un mes). <b>En mi tarifa:</b> ya va dentro de tu precio por hora.')}</span>${seg([['mes', 'Mes completo'], ['prop', 'Proporcional'], ['tarifa', 'En mi tarifa']], S.hfMode, 'hfMode', 'sm')}</div>` : '';
+  const mant = `<div class="row"><span class="lbl">Mantenimiento ${tip('Horas incluidas cada mes por tu tarifa, más un fijo opcional (monitoreo, respaldos). Lo que no se usa no se acumula.')}</span>${seg([[0, 'Sin'], [3, '3 h'], [8, '8 h'], [20, '20 h']], R.mantH, 'mant', 'sm')}
+    <label class="row" style="gap:6px"><span class="muted" style="font-size:12px">+ fijo $</span><input class="ed n num" inputmode="decimal" data-in="mantFijo" data-t="num" data-k="mantFijo" value="${S.mantFijo}" aria-label="Costo fijo mensual" style="width:70px;border-color:var(--line)"></label></div>`;
+  return `${tools}${groups.map(g => `<div><p class="gtitle">${esc(g.n)}</p>${g.rows.map(infraRow).join('')}</div>`).join('')}${ai}${cobroInfo}${mant}`;
+}
+
+/* ---------- paso 5 ---------- */
+function body5() {
+  const m = S.modo === 'empresa' ? 'empresa' : 'freelance', ref = m === 'empresa' ? 75 : 30, h = S.helper;
+  const need = helperRate();
+  return `<div class="row">
+      <span class="stepper" style="border-radius:12px"><button type="button" data-a="rate" data-v="-1" aria-label="Bajar tarifa" style="height:52px;width:46px;font-size:20px">−</button><input class="num ttl" style="font-size:26px;font-weight:600;width:96px" inputmode="decimal" data-in="rate.${m}" data-t="num" data-k="rate" value="${R.rate}" aria-label="Tarifa por hora en dólares"><button type="button" data-a="rate" data-v="1" aria-label="Subir tarifa" style="height:52px;width:46px;font-size:20px">+</button></span>
+      <span class="muted" style="font-size:13px">USD por hora · referencia ${usd(ref)}${S.modo === 'comparar' ? ' · comparás contra empresa a ' + usd(S.rate.empresa) : ''}</span>
+    </div>
+    <details class="more"${S._helperOpen ? ' open' : ''} data-det="helper"><summary>¿No sabés cuánto cobrar? Calculalo</summary><div class="in">
+      ${[['ingreso', '¿Cuánto querés ganar al mes, limpio?', 500, 8000, 100, '$'], ['horas', 'Horas que vendés al mes', 20, 160, 5, 'h'], ['gastos', 'Gastos fijos al mes (herramientas, internet, equipo)', 0, 1500, 10, '$']].map(([k, n, a, b, st, u]) => `<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">${n} <span class="num" id="hv-${k}" style="font-size:16px">${u === '$' ? usd(h[k]) : h[k] + ' h'}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${h[k]}" data-range="helper.${k}" aria-label="${esc(n)}"></label>`).join('')}
+      <div class="row"><span class="lbl">Renta y CCSS estimadas ${tip('Porcentaje de tu ingreso que se va en renta y CCSS. CRTaxes te da el tuyo exacto.')}</span>${seg([[15, '15%'], [25, '25%'], [35, '35%']], h.carga, 'carga', 'sm')}</div>
+      <div class="row"><span class="ttl num" id="hv-rate" style="font-size:28px;font-weight:600">${usd(Math.ceil(need))}/h</span><span class="muted num" id="hv-form" style="font-size:12px">(${usd(h.ingreso)} ÷ ${100 - h.carga}% + ${usd(h.gastos)}) ÷ ${h.horas} h</span><button type="button" class="btn sm pri" data-a="useHelper">Usar esta tarifa</button></div>
+    </div></details>
+    <div class="row"><span class="lbl">Colchón ${tip('Horas extra por imprevistos. Suben el precio, no salen como línea en la cotización.')}</span>${seg([[0, 'Sin'], [.1, '10%'], [.15, '15%'], [.2, '20%'], [.3, '30%']], R.col, 'col', 'sm')}</div>
+    <div class="row"><span class="lbl">Ritmo ${tip('Horas por semana que le dedicás al proyecto. Sirve para el plazo.')}</span><label class="row" style="gap:6px"><input class="ed n num" inputmode="decimal" data-in="ritmo.${m}" data-t="num" data-k="ritmo" value="${S.ritmo[m]}" aria-label="Horas por semana" style="border-color:var(--line)"><span class="muted" style="font-size:12px">h por semana${m === 'empresa' ? ' por persona' : ''}</span></label>
+      ${m === 'empresa' ? `<span class="lbl">Personas</span>${stepper(S.personas, 'personas', 'personas')}` : ''}<span class="pill num">${R.plazo}</span></div>
+    <div class="row"><span class="lbl">Cobrar IVA 13% ${tip('Se le suma al cliente y se entrega a Hacienda: no es ganancia. Si el cliente está fuera de Costa Rica, es exportación de servicios y va exento.')}</span>${sw(S.iva, 'iva', 'Cobrar IVA')}
+      ${S.iva ? `<span class="lbl">Cliente en el exterior (exento)</span>${sw(S.exportacion, 'exportacion', 'Cliente en el exterior')}` : ''}</div>`;
+}
+function helperRate() { const h = S.helper; return (num(h.ingreso) / (1 - num(h.carga) / 100) + num(h.gastos)) / Math.max(1, num(h.horas)); }
+
+/* ---------- paso 6 ---------- */
+function body6() {
+  const MIX = [100, 55, 38, 26, 18, 13, 10, 8];
+  const bar = `<div class="planbar">${R.plan.map((x, i) => `<span style="flex:${Math.max(.01, x.p)};background:${i === 0 ? 'var(--accent)' : `color-mix(in srgb, var(--accent) ${MIX[i % MIX.length]}%, var(--surface))`}">${Math.round(x.p * 10) / 10}%</span>`).join('')}</div>`;
+  const editable = R.planEditable;
+  const rows = R.plan.map((x, i) => `<tr><td class="num muted" style="width:28px">${i + 1}</td><td>${editable ? `<input class="ed" data-plan="${i}" data-k="pl-${i}" value="${esc(x.l)}" aria-label="Nombre del pago">` : esc(x.l)}</td>
+    <td class="r">${editable ? `<span class="stepper"><button type="button" data-a="planPct" data-v="${i}:-5" aria-label="Bajar 5%">−</button><span class="num">${Math.round(x.p * 10) / 10}%</span><button type="button" data-a="planPct" data-v="${i}:5" aria-label="Subir 5%">+</button></span>` : `<span class="num">${Math.round(x.p * 10) / 10}%</span>`}</td>
+    <td class="r num" style="font-weight:600">${usd(x.amt)}</td><td class="muted" style="font-size:12px">${esc(x.cuando)}</td>
+    <td>${editable && R.plan.length > 2 ? `<button type="button" class="x" data-a="planDel" data-v="${i}" aria-label="Quitar pago">✕</button>` : ''}</td></tr>`).join('');
+  const extra = S.pay === 'dos' ? `<div class="row"><span class="lbl">Anticipo</span>${stepper(S.ant + '%', 'ant', 'anticipo')}</div>`
+    : S.pay === 'cuotas' ? `<div class="row"><span class="lbl">Anticipo</span>${stepper(S.cAnt + '%', 'cAnt', 'anticipo')}<span class="lbl">Cuotas mensuales</span>${stepper(S.cN, 'cN', 'cuotas')}</div>` : '';
+  const pf = (k, label, ph, type = 'text') => `<label class="fld">${label}<input type="${type}" data-pay="${k}" data-k="pay-${k}" value="${esc(PAY[k])}" placeholder="${esc(ph)}"></label>`;
+  return `${seg([['dos', '2 pagos'], ['pct', 'Porcentajes'], ['hitos', 'Hitos'], ['modulos', 'Por etapas'], ['cuotas', 'Cuotas']], S.pay, 'pay', 'full', 'Plan de pagos')}
+    ${bar}
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th></th><th>Pago</th><th class="r">Porcentaje</th><th class="r">Monto</th><th>Cuándo</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row">${editable ? `<button type="button" class="btn sm" data-a="planAdd">+ Agregar pago</button><button type="button" class="link" data-a="planReset">Volver al plan de fábrica</button>` : ''}${extra}<span class="sum ${R.planOk ? 'ok' : 'bad'}" style="margin-left:auto">${R.planOk ? 'Suma 100% ✓' : 'Suma ' + R.planSum + '%: ajustá hasta 100%'}</span></div>
+    <div><p class="gtitle">Cómo te pagan</p><div class="methods">${Object.entries(METHODS).map(([k, [n, s]]) => `<button type="button" class="chip" data-a="method" data-v="${k}" aria-pressed="${!!S.methods[k]}"><span class="box">${I.check}</span><span class="n">${n}</span><span class="muted" style="font-size:12px">${s}</span></button>`).join('')}</div></div>
+    <div class="row"><span class="lbl">Plazo para pagar cada cobro</span>${seg([[0, 'Al recibir'], [8, '8 días'], [15, '15 días'], [30, '30 días']], S.payDays, 'payDays', 'sm')}</div>
+    <details class="more"${S._payData ? ' open' : ''} data-det="payData"><summary>Tus datos de pago ${tip('Se guardan solo en este navegador y salen en la cotización para los medios marcados.')}</summary><div class="in"><div class="dgrid">
+      ${pf('sinpeNum', 'SINPE Móvil: número', '8888-8888', 'tel')}${pf('sinpeNombre', 'SINPE Móvil: a nombre de', 'Nombre como aparece en el banco')}
+      ${pf('banco', 'Banco', 'Banco y moneda de la cuenta')}${pf('iban', 'IBAN', 'CR00 0000 0000 0000 0000 00')}${pf('titular', 'Titular y cédula', 'Nombre · 0-0000-0000')}
+      ${pf('tarjeta', 'Link de pago con tarjeta', 'Link de tu pasarela o banco', 'url')}${pf('paypal', 'PayPal: correo o link', 'tu@correo.com o paypal.me/usuario')}
+    </div></div></details>`;
+}
+
+/* ---------- paso 7 ---------- */
+function body7() {
+  const f = (k, label, ph, type = 'text') => `<label class="fld">${label}<input type="${type}" data-perfil="${k}" data-k="pf-${k}" value="${esc(P[k])}" placeholder="${esc(ph)}"></label>`;
+  const saved = ls.get(KEY_LIST, []);
+  return `<div class="two">
+      <button type="button" class="card" data-a="preview" data-v="resumen" style="min-height:84px"><b>Resumen</b><span>Una página: alcance, inversión y pagos.</span></button>
+      <button type="button" class="card" data-a="preview" data-v="detallada" style="min-height:84px"><b>Detallada</b><span>Cada módulo con qué incluye, precio, cronograma y entregables.</span></button>
+    </div>
+    <div class="row"><span class="lbl">Mostrar horas al cliente</span>${sw(S.verHoras, 'verHoras', 'Mostrar horas al cliente')}</div>
+    <details class="more" open><summary>Tus datos para la cotización ${tip('Se guardan en este navegador para la próxima vez.')}</summary><div class="in"><div class="dgrid">
+      ${f('nombre', 'Tu nombre', 'Fabián Rosales')}${f('empresa', 'Empresa o nombre comercial', 'Estudio Digital S.A.')}${f('titulo', 'Especialidad', 'Software, video y automatización con IA')}
+      ${f('idfiscal', 'Cédula o cédula jurídica', '1-2345-6789')}${f('email', 'Correo', 'hola@tudominio.com', 'email')}${f('tel', 'Teléfono o WhatsApp', '+506 8888 8888', 'tel')}${f('web', 'Sitio web o portafolio', 'tudominio.com')}
+      <label class="fld">Color de la cotización<input type="color" data-perfil="color" value="${esc(/^#[0-9a-f]{6}$/i.test(P.color) ? P.color : '#3651d4')}" style="height:38px;padding:2px"></label>
+    </div></div></details>
+    <details class="more" open><summary>Para el cliente</summary><div class="in"><div class="dgrid">
+      <label class="fld">Persona de contacto<input type="text" data-in="contacto" data-k="contacto" value="${esc(S.contacto)}" placeholder="María Pérez"></label>
+    </div>
+    <label class="fld">Mensaje de presentación<textarea data-in="mensaje" data-k="mensaje" placeholder="${esc(defaultMensaje())}">${esc(S.mensaje)}</textarea></label></div></details>
+    <div class="row"><button type="button" class="btn" data-a="exportJson">${I.down}Guardar JSON</button><label class="btn filebtn">${I.up}Abrir JSON<input type="file" accept="application/json,.json" data-file="json" aria-label="Abrir una cotización guardada"></label>
+      <button type="button" class="btn" data-a="saveLocal">Guardar en este navegador</button><button type="button" class="link" data-a="newQuote">Empezar una nueva</button></div>
+    ${saved.length ? `<details class="more"><summary>Guardadas en este navegador (${saved.length})</summary><div class="in">${saved.map(q => `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span><b>${esc(q.nombre || 'Sin nombre')}</b><br><span class="muted" style="font-size:12px">${esc(q.cliente || '')} · ${esc(new Date(q.fecha).toLocaleDateString('es-CR'))}</span></span><span><button type="button" class="btn sm" data-a="loadLocal" data-v="${esc(q.id)}">Abrir</button> <button type="button" class="x" data-a="delLocal" data-v="${esc(q.id)}" aria-label="Borrar">✕</button></span></div>`).join('')}</div></details>` : ''}`;
+}
+
+/* ---------- recibo ---------- */
+function receipt() {
+  const both = S.modo === 'comparar';
+  const lines = [['Trabajo', usd(R.P.work), '']];
+  if (R.tools > 0) lines.push(['Herramientas', usd(R.tools), '']);
+  if (R.mineOnce > 0) lines.push(['Cuentas y licencias iniciales', usd(R.mineOnce), '']);
+  lines.push([R.ivaRate ? 'IVA 13%' : S.exportacion ? 'IVA: exportación, exento' : 'Sin IVA', usd(R.P.iva), 'm'], ['Total', usd(R.P.total), 'tot']);
+  const mk = R.market ? (() => { const x = R.market, max = x.hi * 1.25, bg = x.k === 'ok' ? 'var(--ok-soft)' : 'var(--warn-soft)', fg = x.k === 'ok' ? 'var(--ok)' : 'var(--warn)';
+    return `<div class="mk" style="background:${bg}"><div class="h" style="color:${fg}"><span>${x.k === 'ok' ? 'Dentro del mercado' : x.k === 'lo' ? x.pctLo + '% abajo del mercado' : x.pctHi + '% arriba del mercado'}</span><span style="font-weight:500">${x.k === 'lo' ? 'Podrías cobrar más' : x.k === 'hi' ? 'Revisá horas o tarifa' : 'Bien'}</span></div><div class="track"><div class="range" style="left:${Math.round(x.lo / max * 100)}%;width:${Math.round((x.hi - x.lo) / max * 100)}%"></div><div class="pin" style="left:${clamp(Math.round(x.pr / max * 100), 1, 98)}%"></div></div></div>`; })() : '';
+  const bars = R.groups.map(g => ({ n: g.n, c: g.c, f: Math.max(.01, g.h) })).concat([{ n: 'Colchón', c: 'var(--g6)', f: Math.max(.01, R.subH * R.col) }]);
+  const monthly = [];
+  if (R.mantH > 0 || R.mantFijo > 0) monthly.push(['Mantenimiento (' + fh(R.mantH) + (R.mantFijo ? ' + fijo' : '') + ')', usd(R.P.mant), '']);
+  if (R.mineMonthly > 0) monthly.push(['Servicios que gestionás (+' + Math.round(R.margin * 100) + '%)', usd(R.mineMonthly), '']);
+  if (R.cuota > 0) monthly.push(['Cuota mensual' + (R.ivaRate ? ' con IVA' : ''), usd(R.cuotaIVA), 'tot']);
+  if (R.directMonthly > 0) monthly.push(['A nombre del cliente, directo al proveedor', '≈ ' + usd(R.directMonthly), 'm']);
+  if (R.directOnce > 0) monthly.push(['Pagos únicos del cliente', '≈ ' + usd(R.directOnce), 'm']);
+  if (R.mineMonthlyCost > 0) monthly.push(['Tu margen de intermediario', usd(R.mineMonthly - R.mineMonthlyCost) + ' /mes', 'g']);
+  if (!monthly.length) monthly.push(['Sin cobros mensuales', '—', 'm']);
+  return `<div class="rc">
+    <div class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px">Total a cobrar${R.ivaRate ? ', con IVA' : ''} ${tip('Lo que paga el cliente. El IVA no es ganancia: se entrega a Hacienda.', 'r')}</div>
+    ${both ? `<div class="two" style="margin-top:6px"><div><div class="muted" style="font-size:12px">Freelance · ${usd(S.rate.freelance)}/h</div><div class="ttl num" style="font-size:30px;font-weight:600">${usd(R.PF.total)}</div></div><div><div class="muted" style="font-size:12px">Empresa · ${usd(S.rate.empresa)}/h</div><div class="ttl num" style="font-size:30px;font-weight:600">${usd(R.PE.total)}</div></div></div>` : `<div class="big num">${usd(R.P.total)}</div>`}
+    <div class="muted num" style="font-size:13px;margin-top:6px">${both ? fh(R.totalH) + ' en los dos casos' : usd(R.P.sub) + (R.ivaRate ? ' + IVA ' + usd(R.P.iva) : '')}</div>
+    <div class="pills"><span class="pill num">${usd(R.rate)}/h</span><span class="pill num">${R.plazo}</span><span class="pill num">${fh(R.totalH)}</span></div>
+    ${mk}
+    <div class="lines">${lines.map(([n, v, c]) => `<div class="ln ${c}"><span>${n}</span><span class="num">${v}</span></div>`).join('')}</div>
+    <div class="stack" aria-hidden="true">${bars.map(b => `<span style="flex:${b.f};background:${b.c}"></span>`).join('')}</div>
+    <div class="legend">${bars.map(b => `<span><i style="background:${b.c}"></i>${esc(b.n)}</span>`).join('')}</div>
+  </div>
+  ${taxPanel()}
+  <div class="rc" style="padding:16px 20px"><b style="font-size:15px">Cada mes, después de entregar</b><div class="lines" style="margin-top:6px">${monthly.map(([n, v, c]) => `<div class="ln ${c}"><span>${n}</span><span class="num">${v}</span></div>`).join('')}</div></div>
+  ${R.tOn && R.ahorroH > 0 ? `<div class="private">${I.lock}<span class="num"><b>Solo para vos:</b> la base te ahorra ${fh(R.ahorroH)} (${usd(R.ahorroH * R.rate)}). ${S.cobrar === 'no' ? 'Le pasás todo el ahorro al cliente.' : S.cobrar === 'mitad' ? 'Cobrás la mitad dentro de los módulos.' : 'Cobrás todo dentro de los módulos.'} La cotización nunca muestra el nombre.</span></div>` : ''}
+  <div class="io"><button type="button" class="btn" data-a="preview" data-v="detallada">${I.eye}Detallada</button><button type="button" class="btn dark" data-a="preview" data-v="resumen">Descargar PDF</button></div>
+  <p class="status" role="status" id="io">${esc(ioMsg)}</p>`;
+}
+let ioMsg = '';
+function rulesChip() {
+  const st = RULES.status, v = RULES.data.version;
+  const when = RULES.when ? new Date(RULES.when).toLocaleDateString('es-CR') : '';
+  const [cls, txt] = st === 'ok' ? ['ok', 'Conectado a CRTaxes · reglas ' + v] : st === 'load' ? ['load', 'Conectando con CRTaxes…'] : st === 'cache' ? ['warn', 'Sin conexión · reglas de CRTaxes ' + v + ' guardadas el ' + when] : ['warn', 'Sin conexión · reglas de CRTaxes ' + v + ' incluidas'];
+  return `<a class="crt ${cls}" href="${CRTAXES_URL}" target="_blank" rel="noopener noreferrer" title="Renta y CCSS calculadas con el software y las reglas de CRTaxes"><i></i><span style="flex:1">${txt}</span><span style="font-weight:500;opacity:.85">crtaxes.vercel.app ↗</span></a>`;
+}
+function taxPanel() {
+  const t = R.tax;
+  let body;
+  if (t.kind === 'pj') {
+    body = `<p class="muted" style="margin:0 0 8px;font-size:12px">Sociedad (persona jurídica): renta sobre la utilidad, con la escala de CRTaxes.</p>
+      <div class="row"><span class="lbl" style="font-size:12px">Utilidad del proyecto</span>${seg([[20, '20%'], [35, '35%'], [50, '50%'], [70, '70%']], S.pj.margen, 'pjMargen', 'sm')}</div>
+      <div class="row" style="margin-top:8px"><span class="lbl" style="font-size:12px">Otros ingresos de la sociedad en el año</span>${seg([[0, '₡0'], [24000000, '₡24 M'], [60000000, '₡60 M'], [120000000, '₡120 M']], S.pj.otras, 'pjOtras', 'sm')}</div>
+      <div class="lines" style="margin-top:8px">
+        <div class="ln m"><span>${R.ivaRate ? 'IVA 13% (se entrega a Hacienda)' : 'Sin IVA'}</span><span class="num">${usd(R.P.iva)}</span></div>
+        <div class="ln"><span>Utilidad estimada (${Math.round(t.margen * 100)}%)</span><span class="num">${usd(t.util)}</span></div>
+        <div class="ln"><span>Renta de la sociedad${t.overUmbral ? ' (tarifa general)' : ''}</span><span class="num">−${usd(t.renta)}</span></div>
+        ${R.tools > 0 ? `<div class="ln"><span>Herramientas</span><span class="num">−${usd(R.tools)}</span></div>` : ''}
+        <div class="ln g"><span>Utilidad después de renta</span><span class="num">${usd(t.neto)}</span></div></div>
+      ${t.overUmbral ? `<p class="muted" style="font-size:11px;margin:6px 0 0">Los ingresos del año pasan el tope para la escala reducida: toda la utilidad paga ${Math.round(RULES.data.pjGeneral * 100)}%.</p>` : ''}`;
+  } else {
+    const ccssLbl = t.cat0 && t.cat1 !== t.cat0 ? 'CCSS que suma (pasás a cat. ' + t.cat1 + ')' : 'CCSS que suma (cat. ' + t.cat1 + ')';
+    body = `${seg([['solo', 'Solo freelance'], ['planilla', 'También en planilla']], S.fis.sit, 'sit', 'full sm', 'Situación')}
+      <span class="lbl" style="font-size:12px;color:var(--muted);margin-top:8px">Otros ingresos freelance del año ${tip('Lo que ya facturás en el año sin este proyecto. Con eso se sabe en qué tramo cae.', 'r')}</span>
+      ${seg([[0, '₡0'], [6000000, '₡6 M'], [12000000, '₡12 M'], [24000000, '₡24 M']], S.fis.otros, 'otros', 'full sm', 'Otros ingresos')}
+      ${t.planilla ? `<span class="lbl" style="font-size:12px;color:var(--muted);margin-top:8px">Salario bruto mensual en planilla</span>${seg([[500000, '₡500 mil'], [800000, '₡800 mil'], [1200000, '₡1,2 M'], [2000000, '₡2 M']], S.fis.salario, 'salario', 'full sm', 'Salario')}` : ''}
+      <span class="lbl" style="font-size:12px;color:var(--muted);margin-top:8px">Deducción</span>${seg([['ficto', '25% sin facturas'], ['real', 'Gastos reales']], S.fis.ded, 'ded', 'full sm', 'Deducción')}
+      ${t.ficto ? '' : `<label class="row" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Gastos reales del año: % del bruto</span><input class="ed n num" inputmode="decimal" data-in="fis.gastos" data-t="num" data-k="gastos" value="${S.fis.gastos}" style="border-color:var(--line)" aria-label="Porcentaje de gastos reales"></label>`}
+      <p class="muted" style="font-size:11px;margin:8px 0 0">${t.planilla ? 'El salario usa primero el tramo exento (queda ' + crcM(t.exentoLibre) + ' libre); la CCSS de independiente se paga igual.' : 'Base de la CCSS: bruto del año ÷ 12. ' + (t.ficto ? (RULES.data.ccssConFicto ? 'Con el 25% también se resta la CCSS.' : 'Con el 25% no se resta la CCSS.') : 'Con gastos reales la CCSS no se resta aparte.')}</p>
+      <div class="lines">
+        <div class="ln m"><span>${R.ivaRate ? 'IVA 13% (se entrega a Hacienda)' : 'Sin IVA'}</span><span class="num">${usd(R.P.iva)}</span></div>
+        <div class="ln"><span>Renta que suma (tramo ${Math.round(t.marg * 100)}%)</span><span class="num">${t.renta >= .5 ? '−' + usd(t.renta) : '$0'}</span></div>
+        <div class="ln"><span>${ccssLbl}</span><span class="num">−${usd(t.ccss)}</span></div>
+        ${R.tools > 0 ? `<div class="ln"><span>Herramientas</span><span class="num">−${usd(R.tools)}</span></div>` : ''}
+        <div class="ln g"><span>Neto del proyecto</span><span class="num">${usd(t.neto)}</span></div></div>
+      ${S.modo === 'comparar' ? '<p class="muted" style="font-size:11px;margin:6px 0 0">Calculado con la tarifa freelance.</p>' : ''}`;
+  }
+  return `<div class="acc"><button type="button" data-a="impOpen" aria-expanded="${!!S.impOpen}"><b>Lo que te queda</b><span class="num" style="font-weight:700;color:var(--ok)">${usd(t.neto)}</span>${I.chev.replace('class="chev"', `class="chev" style="transform:${S.impOpen ? 'rotate(180deg)' : 'none'}"`)}</button>
+    ${S.impOpen ? `<div class="in">${rulesChip()}${body}<p class="muted" style="font-size:11px;margin:10px 0 0">Estimación con el software y las reglas de CRTaxes. No es asesoría: confirmala con tu contador.</p></div>` : ''}</div>`;
+}
+
+function mbar() {
+  return `<div class="mbar"><div style="flex:1"><div class="muted" style="font-size:12px">Total${R.ivaRate ? ' con IVA' : ''}</div><b class="num">${usd(S.modo === 'comparar' ? R.PF.total : R.P.total)}</b></div>${fileGroup('bar')}<button type="button" class="btn pri" data-a="preview" data-v="resumen">Ver</button></div>`;
+}
+function footer() {
+  return `<footer class="foot"><div class="glow1" aria-hidden="true"></div><div class="glow2" aria-hidden="true"></div><div class="in">
+  <div class="top2">
+    <div style="flex:1 1 380px;min-width:0">
+      <div class="eyebrow mono">COTIZADOR 2026 · SOFTWARE, VIDEO E IA</div>
+      <h2>Hecho con <span class="heart" aria-hidden="true">❤</span><span class="sr">amor</span> para freelancers de Costa Rica</h2>
+      <p class="mono">Cotizaciones claras de software, video y automatización con IA. Renta y CCSS con el software y las reglas de CRTaxes.</p>
+      <p class="mono" style="margin-top:4px">Tus cotizaciones se guardan en un JSON en tu equipo: sin cuentas ni base de datos.</p>
+    </div>
+    <div class="author"><span class="avatar">FR</span><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14px">Fabián Rosales</b><span class="mono" style="font-size:11px;color:rgba(255,255,255,.55)">Senior Software Engineer</span>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <a class="fs" href="https://github.com/fabian7593" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="fs" href="https://www.linkedin.com/in/frosales-softdev/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854V1.146zm4.943 12.248V6.169H2.542v7.225h2.401zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248-.822 0-1.359.54-1.359 1.248 0 .694.521 1.248 1.327 1.248h.016zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016a5.54 5.54 0 01.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225h2.4z"/></svg></a>
+        <a class="fs" href="https://wa.me/50683461166" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" style="color:#7EE2A8"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 007.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 003.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0013.6 2.326zM7.994 14.521a6.573 6.573 0 01-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 01-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 014.66 1.931 6.557 6.557 0 011.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592z"/></svg></a>
+        <button type="button" class="fs" data-a="copyMail" aria-label="Copiar correo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M.05 3.555A2 2 0 012 2h12a2 2 0 011.95 1.555L8 8.414.05 3.555zM0 4.697v7.104l5.803-3.558L0 4.697zM6.761 8.83l-6.57 4.027A2 2 0 002 14h12a2 2 0 001.808-1.144l-6.57-4.027L8 9.586l-1.239-.757zm3.436-.586L16 11.801V4.697l-5.803 3.546z"/></svg></button>
+      </div></div></div>
+  </div>
+  <div class="bot">
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <a class="fl" href="${CRTAXES_URL}" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 0a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V2a2 2 0 00-2-2H4zm0 1h8a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"/><path d="M4.5 3h7v3h-7zM4.5 8h2v2h-2zm3 0h2v2h-2zm3 0h1v2h-1zm-6 3h2v2h-2zm3 0h2v2h-2zm3 0h1v2h-1z"/></svg>Calculadora fiscal CRTaxes</a>
+      <a class="fl" href="https://github.com/fabian7593/CRTaxes2026#usar-las-reglas-desde-otra-app" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2a2 2 0 012-2h8a2 2 0 012 2v13.5a.5.5 0 01-.777.416L8 13.101l-5.223 2.815A.5.5 0 012 15.5V2zm2-1a1 1 0 00-1 1v12.566l4.723-2.482a.5.5 0 01.554 0L13 14.566V2a1 1 0 00-1-1H4z"/></svg>Reglas fiscales</a>
+      <button type="button" class="fl" data-a="copyMail" style="cursor:pointer"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M.05 3.555A2 2 0 012 2h12a2 2 0 011.95 1.555L8 8.414.05 3.555zM0 4.697v7.104l5.803-3.558L0 4.697zM6.761 8.83l-6.57 4.027A2 2 0 002 14h12a2 2 0 001.808-1.144l-6.57-4.027L8 9.586l-1.239-.757zm3.436-.586L16 11.801V4.697l-5.803 3.546z"/></svg>Correo</button>
+    </div>
+    <span class="lic mono">REGLAS FISCALES CRTAXES ${esc(RULES.data.version)} · HECHO EN COSTA RICA</span>
+  </div>
+</div></footer>`;
+}
+</script>
+<script id="events">
+/* ================================================================
+   COTIZACIÓN PARA EL CLIENTE (resumen y detallada)
+   ================================================================ */
+function quien() {
+  const emp = S.modo === 'empresa';
+  const principal = emp ? (P.empresa || P.nombre) : (P.nombre || P.empresa);
+  const secundario = emp ? (P.empresa && P.nombre ? P.nombre : '') : (P.nombre && P.empresa ? P.empresa : '');
+  return { principal: principal || 'Tu nombre', secundario, emp };
+}
+function defaultMensaje() {
+  const yo = S.modo === 'empresa';
+  return `Gracias por ${yo ? 'considerarnos' : 'considerarme'} para ${S.proyecto ? 'el proyecto «' + S.proyecto + '»' : 'este proyecto'}. A continuación ${yo ? 'le presentamos' : 'le presento'} la propuesta con el alcance, la inversión y los tiempos de entrega. ${yo ? 'Quedamos atentos' : 'Quedo atento'} a cualquier consulta.`;
+}
+function quoteNumber() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `COT-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+function plazoCliente(w) { return plazo(w).replace('≈ ', ''); }
+function condiciones() {
+  return ['Cotización válida por 15 días a partir de la fecha de emisión.',
+    `Incluye corrección de errores durante ${GARANTIA_SEMANAS} semanas después de la entrega.`,
+    'Los cambios fuera de alcance se cotizan aparte.',
+    'El cliente aporta los textos, imágenes y accesos necesarios para el proyecto.',
+    S.cat === 'video' ? 'Los archivos finales se entregan al completar el último pago.' : 'El código fuente y las cuentas pasan a nombre del cliente al completar el último pago.'
+  ].concat(S.exportacion && S.iva ? ['Exportación de servicios, exenta de IVA.'] : []);
+}
+function fueraDeAlcance() {
+  if (S.cat === 'soft') { const sel = R.soft.items.map(x => x.id); return [!sel.includes('movil') && !R.soft.T.web ? 'App para iPhone o Android' : '', !sel.includes('fe') && !R.soft.T.web ? 'Facturación electrónica' : '', 'Cambios después de aprobar el diseño: se cotizan aparte'].filter(Boolean); }
+  if (S.cat === 'video') return ['Pauta o publicidad pagada', 'Rondas de cambios adicionales a las incluidas'];
+  return ['Flujos nuevos fuera de los cotizados', 'Cambios en las aplicaciones conectadas que hagan terceros'];
+}
+function metodosPago() {
+  const out = [];
+  if (S.methods.sinpe) out.push(['SINPE Móvil', [PAY.sinpeNum, PAY.sinpeNombre].filter(Boolean).join(' · ')]);
+  if (S.methods.trans) out.push(['Transferencia', [PAY.banco, PAY.iban, PAY.titular].filter(Boolean).join(' · ')]);
+  if (S.methods.tarjeta) out.push(['Tarjeta', PAY.tarjeta]);
+  if (S.methods.paypal) out.push(['PayPal', PAY.paypal]);
+  if (S.methods.efectivo) out.push(['Efectivo', 'Contra recibo']);
+  return out;
+}
+function priceForQuote() { return S.modo === 'comparar' ? R.PF : R.P; }
+
+function quoteHTML(detailed) {
+  const r = priceForQuote(), q = quien(), showH = S.verHoras;
+  const ac = /^#[0-9a-f]{6}$/i.test(P.color) ? P.color : '#3651d4';
+  const ini = (q.principal || 'C').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const hoy = new Date(), vence = new Date(hoy.getTime() + 15 * 864e5);
+  const f = d => d.toLocaleDateString('es-CR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const contacto = [P.email, P.tel, P.web].filter(Boolean).map(esc).join(' · ');
+  const saludo = S.contacto ? `Estimado(a) ${esc(S.contacto)}:` : S.cliente ? `Estimados en ${esc(S.cliente)}:` : 'Estimado cliente:';
+  const msg = esc(S.mensaje || defaultMensaje()).replace(/\n/g, '<br>');
+  const tr = (a, b, cls = '') => `<tr class="${cls}"><td>${a}</td><td class="r">${b}</td></tr>`;
+  const hh = h => showH ? ` <span class="hrs">${fh(h * (1 + R.col))}</span>` : '';
+  const scopeSummary = '<div class="sumtbl">' + R.groups.map((g, i) => {
+    const names = g.items.length ? g.items.map(x => x.ct) : (g.doc ? g.doc.map(d => d[0]) : (g.list || []));
+    return `<div class="srow"><div class="sn"><span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>${esc(g.n)}${showH ? ` <span class="hrs">${fh(g.h * (1 + R.col))}</span>` : ''}</div><div class="si">${names.map(esc).join(' · ')}</div></div>`;
+  }).join('') + '</div>';
+  const lastW = Math.max(1, R.lastWeek);
+  const timeline = `<div class="tl"><div class="tlh"><span>Semana 1</span><span>Semana ${lastW}</span></div><div class="tlb">${R.groups.map((g, i) => `<span style="left:${(g.w0 - 1) / lastW * 100}%;width:${Math.max(3, (g.w1 - g.w0 + 1) / lastW * 100)}%;background:${PALETTE[i % PALETTE.length]}"></span>`).join('')}</div>
+    <div class="tll">${R.groups.map((g, i) => `<div><b style="color:${PALETTE[i % PALETTE.length]}">${i + 1} · ${esc(g.n)}</b><br>Semana${g.w1 > g.w0 ? 's ' + g.w0 + '–' + g.w1 : ' ' + g.w0}</div>`).join('')}</div></div>`;
+  const scopeDetail = R.groups.map((g, i) => {
+    const head = `<div class="gh"><h3 style="color:${PALETTE[i % PALETTE.length]}">${i + 1} · ${esc(g.n)}${showH ? ` <span class="hrs">${fh(g.h * (1 + R.col))}</span>` : ''}</h3><b>${usd(g.price)}</b></div>`;
+    if (g.items.length) return head + `<table class="qt"><thead><tr><th style="width:32%">Módulo</th><th>Qué incluye</th><th class="r" style="width:15%">Precio</th></tr></thead><tbody>${g.items.map(x => `<tr><th scope="row">${esc(x.ct)}${hh(x.h)}</th><td>${esc(x.cd || '')}</td><td class="r">${usd(x.price)}</td></tr>`).join('')}</tbody></table>`;
+    if (g.doc) return head + `<table class="qt"><thead><tr><th style="width:28%">Paso</th><th>Qué hacemos</th><th style="width:26%">Usted recibe</th></tr></thead><tbody>${g.doc.map(d => `<tr><th scope="row">${esc(d[0])}</th><td>${esc(d[1])}</td><td>${esc(d[2])}</td></tr>`).join('')}</tbody></table>`;
+    return head + `<div class="chk">${(g.list || []).map(t => `<div>✓ ${esc(t)}</div>`).join('')}</div>`;
+  }).join('');
+  const inv = (detailed ? R.groups.map(g => tr(`<b>${esc(g.n)}</b>`, usd(g.price))).join('') : tr('<b>' + ({ soft: 'Desarrollo del proyecto', video: 'Producción de video', auto: 'Automatización' }[S.cat]) + '</b><span class="sub">' + ({ soft: 'Análisis, diseño, desarrollo, pruebas y puesta en línea según el alcance descrito.', video: 'Guion, producción con IA, edición y rondas de cambios según el alcance descrito.', auto: 'Diseño, construcción, pruebas y puesta en producción de los flujos descritos.' }[S.cat]) + '</span>', usd(r.work)))
+    + (R.tools > 0 ? tr('<b>Licencias de herramientas de producción</b>', usd(R.tools)) : '')
+    + (R.mineOnce > 0 ? tr(`<b>Cuentas y licencias iniciales</b><span class="sub">Administradas por ${q.emp ? 'nosotros' : 'mí'}.</span>`, usd(R.mineOnce)) : '')
+    + (R.ivaRate ? tr('Subtotal', usd(r.sub)) + tr('IVA 13%', usd(r.iva)) : '')
+    + tr('Total' + (S.exportacion && S.iva ? ' (exportación, exento de IVA)' : ''), usd(r.total), 'tot');
+  const planTxt = R.plan.length <= 4 ? R.plan.map(x => Math.round(x.p)).join(' / ') : R.plan.length + ' pagos';
+  const metodos = metodosPago();
+  const pay = `<table class="pay">${R.plan.map(x => `<tr><td><b>${Math.round(x.p * 10) / 10}%</b> ${esc(x.l)}${x.cuando ? `<span class="sub">${esc(x.cuando)}</span>` : ''}</td><td class="r">${usd(x.amt)}</td></tr>`).join('')}</table>
+    ${metodos.length ? `<div class="mp">${metodos.map(([n, d]) => `<div><b>${esc(n)}</b>${d ? `<span>${esc(d)}</span>` : ''}</div>`).join('')}</div>` : ''}
+    <p class="small">${S.payDays ? `Cada cobro vence ${S.payDays} días después de enviado.` : 'Cada cobro se paga al recibirlo.'}</p>`;
+  const despues = [];
+  if (R.mantH > 0 || R.mantFijo > 0) despues.push(tr(`<b>Plan de mantenimiento</b><span class="sub">${R.mantH ? 'Incluye ' + fh(R.mantH) + ' al mes de ajustes, monitoreo y actualizaciones de seguridad.' : 'Monitoreo y actualizaciones de seguridad.'}</span>`, usd(r.mant) + ' / mes'));
+  if (R.mineMonthly > 0) despues.push(tr(`<b>Servicios en la nube administrados</b><span class="sub">${esc(R.mine.filter(x => x.monthly > 0).map(x => x.n).join(', '))}.</span>`, usd(R.mineMonthly) + ' / mes'));
+  if (despues.length && R.ivaRate) despues.push(tr('IVA 13%', usd(R.cuota * R.ivaRate) + ' / mes'));
+  if (R.directMonthly > 0) despues.push(tr(`<b>Servicios a su nombre</b><span class="sub">${esc(R.direct.filter(x => x.monthly > 0).map(x => x.n).join(', '))}. Se pagan directamente a cada proveedor; monto aproximado.</span>`, '≈ ' + usd(R.directMonthly) + ' / mes'));
+  if (R.directOnce > 0) despues.push(tr(`<b>Cuentas de pago único a su nombre</b><span class="sub">${esc(R.direct.filter(x => x.once > 0).map(x => x.n).join(', '))}.</span>`, '≈ ' + usd(R.directOnce)));
+  const k3 = `<div class="kpis"><div class="kpi"><div class="lab">Inversión total</div><div class="v">${usd(r.total)}</div><div class="x">${R.ivaRate ? 'IVA incluido' : S.exportacion && S.iva ? 'Exento de IVA' : 'Sin IVA'}</div></div>
+    <div class="kpi"><div class="lab">Plazo estimado</div><div class="v">${esc(plazoCliente(R.weeks))}</div><div class="x">Desde el pago inicial</div></div>
+    <div class="kpi"><div class="lab">Forma de pago</div><div class="v">${esc(planTxt)}</div><div class="x">${R.plan.length} pagos</div></div></div>`;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cotización · ${esc(S.proyecto || 'Proyecto')}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:14mm}*{box-sizing:border-box}
+body{margin:0;background:#eef0f3;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#1f2328;font-size:14px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:840px;margin:32px auto;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,.08)}
+.band{background:${ac};color:#fff;padding:32px 48px;display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.prov{display:flex;gap:14px;align-items:center}.logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
+.prov .n{font-size:19px;font-weight:700}.prov .s{opacity:.85;font-size:13px}.doc{text-align:right}.doc .t{font-size:13px;letter-spacing:.18em;font-weight:600;opacity:.85}.doc .no{font-size:20px;font-weight:700;margin-top:2px}.doc .s{opacity:.85;font-size:12px;margin-top:6px}
+.body{padding:36px 48px 44px}.meta{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;padding-bottom:24px;border-bottom:1px solid #e7e9ec}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#8b919a;margin-bottom:4px}.meta b{font-weight:600}.intro{margin:26px 0 4px}.intro p{margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.kpi{border:1px solid #e7e9ec;border-radius:10px;padding:14px 16px}.kpi .v{font-size:21px;font-weight:700;color:${ac};margin-top:2px}.kpi .x{font-size:12px;color:#6b7179}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:${ac};margin:38px 0 14px;font-weight:700;display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1px;background:#e7e9ec}
+.grp{margin-bottom:14px;break-inside:avoid}.sumtbl{border:1px solid #e7e9ec;border-radius:10px;overflow:hidden}.srow{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:12px 16px;border-bottom:1px solid #eef0f2;break-inside:avoid}.srow:last-child{border-bottom:0}.sn{font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(-1px)}.si{color:#4b5159;font-size:13.5px}tr{break-inside:avoid}.pay,.steps,.kpis,.mp{break-inside:avoid}.grp h3{font-size:14px;margin:0 0 4px;font-weight:600}
+.item{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #f1f2f4;break-inside:avoid}.ck{flex:none;width:20px;height:20px;border-radius:50%;background:${ac}1a;color:${ac};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.item b{font-weight:600}.item p{margin:2px 0 0;color:#5d636b;font-size:13px}.hrs{font-size:12px;color:#8b919a;margin-left:6px;font-weight:500}
+table{width:100%;border-collapse:collapse}td{padding:11px 0;border-bottom:1px solid #eef0f2;vertical-align:top}td.r{text-align:right;white-space:nowrap;padding-left:16px;font-weight:500}
+td .sub{display:block;color:#6b7179;font-size:12.5px;margin-top:2px}tr.tot td{border-bottom:none;padding-top:14px;font-size:18px;font-weight:700;color:${ac}}tr.tot td:first-child{color:#1f2328}
+.pay td:first-child b{display:inline-block;min-width:52px;color:${ac}}
+.qt{border:1px solid #e7e9ec;border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden;font-size:13px;margin-bottom:6px}.qt th,.qt td{padding:9px 12px;border-bottom:1px solid #eef0f2;text-align:left;vertical-align:top}.qt thead th{background:#f6f7f9;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7179;font-weight:600}.qt tbody th{font-weight:600}.qt tbody tr:last-child th,.qt tbody tr:last-child td{border-bottom:0}.qt .r{text-align:right;white-space:nowrap}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;break-after:avoid}.gh h3{margin:0;font-size:16px}
+.chk{border:1px solid #e7e9ec;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.tl{margin-top:4px}.tlh{display:flex;justify-content:space-between;font-size:11px;color:#8b919a}.tlb{position:relative;height:26px;background:#f1f2f4;border-radius:7px;margin:6px 0 10px;overflow:hidden}.tlb span{position:absolute;top:0;bottom:0;opacity:.92}
+.tll{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px;color:#5d636b}
+.mp{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}.mp div{background:#f6f7f9;border-radius:10px;padding:10px 12px;font-size:12.5px}.mp b{display:block}.mp span{color:#5d636b;word-break:break-word}
+.small{font-size:12.5px;color:#6b7179;margin:10px 0 0}.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.cols2 ul{margin:0;padding-left:18px;color:#3d434a}
+ul.cond{margin:0;padding-left:18px;color:#3d434a}ul.cond li{margin:4px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.st{background:#f6f7f9;border-radius:10px;padding:14px}
+.st .k{width:24px;height:24px;border-radius:50%;background:${ac};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}.st div:last-child{color:#6b7179;font-size:13px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px;break-inside:avoid}.sign div{border-top:1px solid #a6acb4;padding-top:8px;font-size:13px;color:#5d636b}.sign b{color:#1f2328;display:block}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid #e7e9ec;font-size:12px;color:#8b919a;text-align:center}
+@media (max-width:640px){.srow{grid-template-columns:1fr;gap:4px}.band{flex-direction:column;padding:24px}.doc{text-align:left}.body{padding:24px}.meta,.kpis,.steps,.cols2,.chk{grid-template-columns:1fr}.sign{grid-template-columns:1fr;gap:32px}}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;border-radius:0}}
+</style></head><body><div class="page">
+<div class="band"><div class="prov"><div class="logo">${esc(ini)}</div><div><div class="n">${esc(q.principal)}</div>${q.secundario ? `<div class="s">${esc(q.secundario)}</div>` : ''}<div class="s">${esc(P.titulo || '')}</div></div></div>
+<div class="doc"><div class="t">${detailed ? 'PROPUESTA DETALLADA' : 'COTIZACIÓN'}</div><div class="no">${quoteNumber()}</div><div class="s">${esc(f(hoy))}</div></div></div>
+<div class="body">
+<div class="meta"><div><div class="lab">Preparada para</div><b>${esc(S.cliente || 'Cliente')}</b>${S.contacto ? `<div>${esc(S.contacto)}</div>` : ''}</div><div><div class="lab">Proyecto</div><b>${esc(S.proyecto || 'Proyecto')}</b></div><div><div class="lab">Válida hasta</div><b>${esc(f(vence))}</b></div></div>
+<div class="intro"><p>${saludo}</p><p>${msg}</p></div>
+${k3}
+${detailed ? `<h2>Cómo vamos a trabajar</h2>${timeline}<h2>Alcance, módulo por módulo</h2>${scopeDetail}` : `<h2>Alcance del proyecto</h2>${scopeSummary}`}
+<h2>Inversión</h2><table>${inv}</table>
+<h2>Forma de pago</h2>${pay}
+${despues.length ? `<h2>Después de la entrega</h2><table>${despues.join('')}</table>` : ''}
+${detailed ? `<h2>Para empezar</h2><div class="cols2"><div><b>Lo que necesitamos de ustedes</b><ul>${NEEDS[S.cat].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><b>Fuera de este alcance</b><ul>${fueraDeAlcance().map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>` : ''}
+<h2>Próximos pasos</h2><div class="steps"><div class="st"><div class="k">1</div><b>Aprobación</b><div>Confirme la propuesta por escrito o firmándola.</div></div><div class="st"><div class="k">2</div><b>Pago inicial</b><div>Con el primer pago reservamos la fecha de inicio.</div></div><div class="st"><div class="k">3</div><b>Arranque</b><div>Reunión de inicio y calendario de entregas.</div></div></div>
+<h2>Condiciones</h2><ul class="cond">${condiciones().map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+<div class="sign"><div><b>${esc(q.principal)}</b>${P.idfiscal ? 'Cédula ' + esc(P.idfiscal) : 'Proveedor'}</div><div><b>${esc(S.contacto || S.cliente || 'Cliente')}</b>Aceptación del cliente · Fecha: ____________</div></div>
+<div class="foot">${esc(q.principal)}${contacto ? ' · ' + contacto : ''}${P.idfiscal ? ' · Cédula ' + esc(P.idfiscal) : ''}</div>
+</div></div></body></html>`;
+}
+const PALETTE = ['#1F3A93', '#3651D4', '#C76A28', '#5B6BC0', '#4B5563', '#16693F'];
+
+function quoteText() {
+  const r = priceForQuote(), q = quien(), L = [];
+  L.push(`COTIZACIÓN ${quoteNumber()}: ${S.proyecto || 'Proyecto'}${S.cliente ? ' · ' + S.cliente : ''}`, `De: ${q.principal}${P.email ? ' · ' + P.email : ''}${P.tel ? ' · ' + P.tel : ''}`, `Fecha: ${new Date().toLocaleDateString('es-CR')}`, '');
+  R.groups.forEach(g => { L.push(g.n.toUpperCase()); (g.items.length ? g.items.map(x => '- ' + x.ct + (S.verHoras ? ' (' + fh(x.h * (1 + R.col)) + ')' : '') + (x.cd ? ': ' + x.cd : '')) : (g.doc ? g.doc.map(d => '- ' + d[0] + ': ' + d[1]) : (g.list || []).map(t => '- ' + t))).forEach(x => L.push(x)); L.push(''); });
+  L.push('Plazo estimado: ' + plazoCliente(R.weeks));
+  L.push('Trabajo: ' + usd(r.work));
+  if (R.tools > 0) L.push('Herramientas: ' + usd(R.tools));
+  if (R.mineOnce > 0) L.push('Cuentas y licencias iniciales: ' + usd(R.mineOnce));
+  L.push('Total: ' + usd(r.sub) + (R.ivaRate ? ' + IVA ' + usd(r.iva) + ' = ' + usd(r.total) : S.exportacion && S.iva ? ' (exportación, exento de IVA)' : ''));
+  L.push('Pagos: ' + R.plan.map(x => `${x.l} ${Math.round(x.p * 10) / 10}% (${usd(x.amt)})`).join(', '));
+  const mp = metodosPago(); if (mp.length) L.push('Medios de pago: ' + mp.map(([n, d]) => n + (d ? ' ' + d : '')).join(' | '));
+  if (R.cuota > 0) L.push('Cuota mensual: ' + usd(R.cuotaIVA) + (R.ivaRate ? ' con IVA' : ''));
+  if (R.directMonthly > 0) L.push('Servicios a nombre del cliente: aprox. ' + usd(R.directMonthly) + ' al mes');
+  L.push('', 'CONDICIONES', ...condiciones().map(c => '- ' + c));
+  return L.join('\n');
+}
+
+/* ================================================================
+   EVENTOS
+   ================================================================ */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+function editPlan(fn) {
+  const cur = S.pay === 'pct' ? (S.plans.pct || PCT_DEFAULT) : ((S.plans.hitos || {})[S.cat] || HITOS[S.cat]);
+  const p = cur.map(x => [String(x[0]), num(x[1])]); fn(p);
+  if (S.pay === 'pct') S.plans = Object.assign({}, S.plans, { pct: p });
+  else S.plans = Object.assign({}, S.plans, { hitos: Object.assign({}, S.plans.hitos, { [S.cat]: p }) });
+}
+const mainRateKey = () => (S.modo === 'empresa' ? 'empresa' : 'freelance');
+function setIn(obj, key, val) { return Object.assign({}, obj, { [key]: val }); }
+const ACT = {
+  cat: v => { S.cat = v; S.open = 1; S.done = {}; S.mant = null; S.col = null; },
+  modo: v => { S.modo = v; },
+  theme: () => { ls.set(KEY_THEME, document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); },
+  open: v => { S.open = S.open === +v ? 0 : +v; },
+  next: v => {
+    const n = +v, head = document.querySelector(`[data-a="open"][data-v="${n}"]`);
+    if (head) anchorOn(head);
+    S.done = setIn(S.done, n, true); S.open = n < 7 ? n + 1 : 0;
+    if (n < 7) afterRender = () => { const h = document.querySelector(`[data-a="open"][data-v="${n + 1}"]`); if (!h) return; const t = h.getBoundingClientRect().top, off = topOffset(); if (t < off || t > window.innerHeight * .45) window.scrollTo({ top: window.scrollY + t - off, behavior: 'smooth' }); };
+  },
+  tpl: v => { const t = TPLS.find(x => x.id === v); if (!t) return; Object.assign(S, { tpl: v, mods: null, crudN: null, pagN: null, mant: null, col: null, ai: Object.assign({}, t.ai || {}), hOv: {}, phOv: {}, extra: [] }); },
+  mod: v => { const T = TPLS.find(x => x.id === S.tpl); const sel = (S.mods || T.mods).slice(), i = sel.indexOf(v); if (i >= 0) sel.splice(i, 1); else sel.push(v); S.mods = sel; },
+  tenshi: () => { S.tenshi = !S.tenshi; }, tPct: v => { S.tPct = +v; }, cobrar: v => { S.cobrar = v; },
+  crudN: d => { S.crudN = Math.max(1, R.soft.crudN + +d); }, pagN: d => { S.pagN = Math.max(1, R.soft.pagN + +d); },
+  ai: v => { S.ai = setIn(S.ai, v, !S.ai[v]); },
+  extraAdd: () => { S.extra = (S.extra || []).concat([{ name: 'Módulo nuevo', h: 8, t: false, desc: '' }]); S._det = true; },
+  extraDel: i => { S.extra = S.extra.filter((_, j) => j !== +i); },
+  resetHours: () => { const h = {}; Object.keys(S.hOv).forEach(k => { if (k.startsWith('ai_')) h[k] = S.hOv[k]; }); S.hOv = h; S.phOv = {}; },
+  resetAiHours: () => { const h = {}; Object.keys(S.hOv).forEach(k => { if (!k.startsWith('ai_')) h[k] = S.hOv[k]; }); S.hOv = h; },
+  vtype: v => { const t = VT.find(x => x.id === v); if (!t) return; Object.assign(S, { vtype: v, vcount: t.count, fmt: t.fmt, infra: {} }); },
+  vcount: d => { S.vcount = clamp(R.video.count + +d, 1, 200); }, fmt: v => { S.fmt = v; }, rondas: v => { S.rondas = +v; },
+  vExtraAdd: () => { S.vExtra = (S.vExtra || []).concat([{ name: 'Tarea nueva', h: 1, per: true }]); }, vExtraDel: i => { S.vExtra = S.vExtra.filter((_, j) => j !== +i); },
+  atpl: v => { S.atpl = v; }, plat: v => { S.plat = v; },
+  flujos: d => { S.flujos = clamp(R.auto.flujos + +d, 1, 50); }, integ: d => { S.integ = clamp(R.auto.integ + +d, 1, 50); }, pasos: d => { S.pasos = clamp(R.auto.pasos + +d, 0, 50); },
+  humano: () => { S.humano = !S.humano; },
+  aExtraAdd: () => { S.aExtra = (S.aExtra || []).concat([{ name: 'Tarea nueva', h: 2 }]); }, aExtraDel: i => { S.aExtra = S.aExtra.filter((_, j) => j !== +i); },
+  infra: id => { const r = R.rows.find(x => x.id === id); S.infra = setIn(S.infra, id, !(r && r.on)); },
+  opt: (v, el) => { const k = el.dataset.o, c = Object.assign({}, S.costs); delete c[k]; S.opt = setIn(S.opt, k, v); S.costs = c; },
+  cobro: (v, el) => { S.cobro = setIn(S.cobro, el.dataset.o, v); },
+  margin: d => { S.margin = clamp(num(S.margin) + 5 * +d, 0, 300); },
+  model: v => { if (!R.aiUse) return; const c = Object.assign({}, S.costs); delete c[R.aiUse.id]; S[R.aiUse.mk] = v; S.costs = c; },
+  uso: v => { if (!R.aiUse) return; const c = Object.assign({}, S.costs); delete c[R.aiUse.id]; S[R.aiUse.uk] = +v; S.costs = c; },
+  mant: v => { S.mant = +v; }, hfMode: v => { S.hfMode = v; },
+  rate: d => { const k = mainRateKey(); S.rate = setIn(S.rate, k, Math.max(1, num(S.rate[k]) + +d)); },
+  col: v => { S.col = +v; }, iva: () => { S.iva = !S.iva; }, exportacion: () => { S.exportacion = !S.exportacion; }, verHoras: () => { S.verHoras = !S.verHoras; },
+  personas: d => { S.personas = clamp(num(S.personas, 1) + +d, 1, 20); },
+  carga: v => { S.helper = setIn(S.helper, 'carga', +v); },
+  useHelper: () => { const k = mainRateKey(), v = Math.ceil(helperRate()); S.rate = setIn(S.rate, k, v); toast('Tarifa actualizada a ' + usd(v) + '/h'); },
+  pay: v => { S.pay = v; }, ant: d => { S.ant = clamp(num(S.ant) + 5 * +d, 0, 100); }, cAnt: d => { S.cAnt = clamp(num(S.cAnt) + 5 * +d, 0, 100); }, cN: d => { S.cN = clamp(num(S.cN) + +d, 1, 24); },
+  planPct: v => { const [i, d] = String(v).split(':').map(Number); editPlan(p => { if (p[i]) p[i][1] = clamp(p[i][1] + d, 0, 100); }); },
+  planAdd: () => editPlan(p => { p.push(['Pago ' + (p.length + 1), 0]); }),
+  planDel: i => editPlan(p => { p.splice(+i, 1); }),
+  planReset: () => { if (S.pay === 'pct') S.plans = Object.assign({}, S.plans, { pct: null }); else { const h = Object.assign({}, S.plans.hitos); delete h[S.cat]; S.plans = Object.assign({}, S.plans, { hitos: h }); } },
+  method: k => { S.methods = setIn(S.methods, k, !S.methods[k]); }, payDays: v => { S.payDays = +v; },
+  sit: v => { S.fis = setIn(S.fis, 'sit', v); }, otros: v => { S.fis = setIn(S.fis, 'otros', +v); }, salario: v => { S.fis = setIn(S.fis, 'salario', +v); }, ded: v => { S.fis = setIn(S.fis, 'ded', v); },
+  pjMargen: v => { S.pj = setIn(S.pj, 'margen', +v); }, pjOtras: v => { S.pj = setIn(S.pj, 'otras', +v); },
+  impOpen: () => { S.impOpen = !S.impOpen; },
+  preview: v => { openPreview(v); return false; },
+  exportJson: () => { exportJson(); },
+  saveLocal: () => { const list = ls.get(KEY_LIST, []); list.unshift({ id: 'q' + Date.now().toString(36), nombre: S.proyecto || 'Sin nombre', cliente: S.cliente, fecha: new Date().toISOString(), S }); ls.set(KEY_LIST, list.slice(0, 30)); toast('Guardada en este navegador'); },
+  loadLocal: id => { const q = ls.get(KEY_LIST, []).find(x => x.id === id); if (q) { S = hydrate(q.S); toast('Cotización abierta'); } },
+  delLocal: id => { ls.set(KEY_LIST, ls.get(KEY_LIST, []).filter(x => x.id !== id)); },
+  newQuote: () => { if (!isDirty() || confirm('¿Empezar una cotización nueva? Los cambios sin guardar en el JSON se pierden.')) { const cat = S.cat; S = defaults(); S.cat = cat; ioMsg = ''; markSaved(''); FILE.name = ''; ls.set(KEY_SAVED, FILE); } },
+  copyMail: () => { copy('fabian7593@gmail.com').then(ok => toast(ok ? 'Correo copiado' : 'No se pudo copiar')); return false; }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || !document.getElementById('app').contains(el)) return;
+  const fn = ACT[el.dataset.a]; if (!fn) return;
+  anchorOn(el);
+  const res = fn(el.dataset.v, el);
+  if (res !== false) render();
+});
+function setPath(obj, path, val) { const ks = path.split('.'); const last = ks.pop(); let o = obj; for (const k of ks) { if (o[k] === null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; } if (val === undefined) delete o[last]; else o[last] = val; }
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.in) {
+    const t = el.dataset.t, path = el.dataset.in;
+    let v = t === 'bool' ? el.checked : el.value;
+    if (t === 'num') v = String(v).trim() === '' ? undefined : Math.max(0, num(v));
+    if (t !== 'num' && t !== 'bool' && /^names\./.test(path) && !String(v).trim()) v = undefined;
+    if (path.startsWith('rate.') && v === undefined) v = mainRateKey() === 'empresa' ? 75 : 30;
+    const top = path.split('.')[0];
+    if (S[top] && typeof S[top] === 'object') S[top] = Array.isArray(S[top]) ? S[top].map(x => (x && typeof x === 'object' ? Object.assign({}, x) : x)) : Object.assign({}, S[top]);
+    setPath(S, path, v);
+    anchorOn(el);
+    render();
+  } else if (el.dataset.plan !== undefined) {
+    const i = +el.dataset.plan; editPlan(p => { if (p[i]) p[i][0] = el.value || 'Pago ' + (i + 1); }); render();
+  } else if (el.dataset.perfil) {
+    P[el.dataset.perfil] = el.value; ls.set(KEY_PERFIL, P); render();
+  } else if (el.dataset.pay) {
+    PAY[el.dataset.pay] = el.value; ls.set(KEY_PAGO, PAY);
+  } else if (el.dataset.range) {
+    render();
+  } else if (el.dataset.file === 'json') {
+    const f = el.files && el.files[0]; if (f) importJson(f); el.value = '';
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.range) return;
+  const k = el.dataset.range.split('.')[1];
+  S.helper = setIn(S.helper, k, num(el.value));
+  const h = S.helper, out = id => document.getElementById(id);
+  if (out('hv-' + k)) out('hv-' + k).textContent = k === 'horas' ? h.horas + ' h' : usd(h[k]);
+  if (out('hv-rate')) out('hv-rate').textContent = usd(Math.ceil(helperRate())) + '/h';
+  if (out('hv-form')) out('hv-form').textContent = `(${usd(h.ingreso)} ÷ ${100 - h.carga}% + ${usd(h.gastos)}) ÷ ${h.horas} h`;
+});
+document.addEventListener('toggle', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.det) return;
+  const key = { '1': '_det', helper: '_helperOpen', payData: '_payData' }[el.dataset.det];
+  if (key) S[key] = el.open;
+}, true);
+
+/* ---------- JSON ---------- */
+function download(name, text, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function slugOf(s) { return String(s || 'cotizacion').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cotizacion'; }
+function cleanState() { const c = {}; Object.keys(defaults()).forEach(k => { c[k] = S[k]; }); return c; }
+function exportJson() {
+  try {
+    const name = 'cotizacion-' + slugOf(S.cliente || S.proyecto) + '.json';
+    download(name, JSON.stringify({ app: 'cotizador', version: 4, guardado: new Date().toISOString(), reglas: 'CRTaxes ' + RULES.data.version, cotizacion: cleanState(), perfil: P, datosPago: PAY }, null, 2));
+    ioMsg = 'Guardado: ' + name;
+    markSaved(name); toast('Guardada: ' + name);
+  } catch (e) { ioMsg = 'No se pudo guardar el archivo.'; toast(ioMsg); }
+}
+function importJson(file) {
+  const readText = f => f.text ? f.text() : new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = ko; fr.readAsText(f); });
+  readText(file).then(txt => {
+    let d;
+    try { d = JSON.parse(txt); } catch (e) { ioMsg = 'Ese archivo no es un JSON válido.'; toast(ioMsg); return render(); }
+    if (!d || d.app !== 'cotizador' || !d.cotizacion || typeof d.cotizacion !== 'object') { ioMsg = 'Ese JSON no es de este cotizador.'; toast(ioMsg); return render(); }
+    if (Number(d.version) > 4) { ioMsg = 'El archivo es de una versión más nueva del cotizador.'; return render(); }
+    const c = Object.assign({}, d.cotizacion);
+    if (typeof c.rate === 'number') c.rate = { freelance: c.rate, empresa: 75 };
+    if (c.open !== undefined && typeof c.open !== 'number') delete c.open;
+    S = hydrate(c);
+    if (d.perfil && typeof d.perfil === 'object' && !P.nombre && !P.empresa) { Object.keys(P).forEach(k => { if (typeof d.perfil[k] === 'string') P[k] = d.perfil[k]; }); ls.set(KEY_PERFIL, P); }
+    if (d.datosPago && typeof d.datosPago === 'object') { Object.keys(PAY).forEach(k => { if (!PAY[k] && typeof d.datosPago[k] === 'string') PAY[k] = d.datosPago[k]; }); ls.set(KEY_PAGO, PAY); }
+    ioMsg = 'Cargado: ' + file.name;
+    markSaved(file.name); toast('Abierta: ' + file.name);
+    render();
+  }, () => { ioMsg = 'No se pudo leer el archivo.'; render(); });
+}
+
+/* ---------- vista previa, PDF y texto ---------- */
+let ovKind = 'resumen';
+function openPreview(kind) {
+  ovKind = kind === 'detallada' ? 'detallada' : 'resumen';
+  if (!R) R = compute(S, RULES.data);
+  if (!R.planOk) toast('Ojo: el plan de pagos suma ' + R.planSum + '%');
+  const ov = $('#ov'); ov.hidden = false; document.body.style.overflow = 'hidden';
+  [...ov.querySelectorAll('[data-ov="resumen"],[data-ov="detallada"]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ov === ovKind)));
+  $('#pv').srcdoc = quoteHTML(ovKind === 'detallada');
+  ov.querySelector('[data-ov="cerrar"]').focus();
+}
+function closePreview() { $('#ov').hidden = true; document.body.style.overflow = ''; }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (err) { ok = false; } ta.remove(); return ok;
+  }
+}
+document.getElementById('ov').addEventListener('click', e => {
+  const b = e.target.closest('[data-ov]'); if (!b) return;
+  const k = b.dataset.ov;
+  if (k === 'cerrar') closePreview();
+  else if (k === 'resumen' || k === 'detallada') openPreview(k);
+  else if (k === 'imprimir') { const w = $('#pv').contentWindow; w.focus(); w.print(); }
+  else if (k === 'copiar') copy(quoteText()).then(ok => toast(ok ? 'Texto copiado: pegalo en WhatsApp o en un correo' : 'No se pudo copiar'));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#ov').hidden) { closePreview(); return; }
+  const mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase();
+  if (mod && !e.shiftKey && !e.altKey && k === 's') { e.preventDefault(); if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.in) document.activeElement.blur(); exportJson(); render(); }
+  else if (mod && !e.shiftKey && !e.altKey && k === 'o') { e.preventDefault(); const inp = document.getElementById('top-open') || document.querySelector('[data-file="json"]'); if (inp) inp.click(); }
+});
+
+/* ---------- inicio ---------- */
+render();
+loadRules();
+</script>
+</body>
+</html>
